@@ -9,18 +9,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Fonte única de cor, fonte, espaço e forma (marca da casa). Não copiar valores: o publicar.sh copia o tokens.css canônico. -->
-<link rel="stylesheet" href="tokens.css?v=48f9b82821">
+<link rel="stylesheet" href="tokens.css?v=f1ad3a0616">
 <!-- Tema (A, B, E): sobrescreve os tokens e traz a fonte; o tema.js troca este href pelo último salvo e liga o seletor do topo. -->
-<link rel="stylesheet" id="fc-tema" href="tema-a.css?v=48f9b82821">
-<script src="tema.js?v=48f9b82821"></script>
+<link rel="stylesheet" id="fc-tema" href="tema-a.css?v=f1ad3a0616">
+<script src="tema.js?v=f1ad3a0616"></script>
 <!-- Componentes do painel por tema (só A e B; o E fica no kit da marca). O painel.js troca este href junto com o tema. -->
-<link rel="stylesheet" id="painel-tema" href="painel-a.css?v=48f9b82821">
-<link rel="stylesheet" href="cirurgias.css?v=48f9b82821">
-<link rel="stylesheet" href="pacientes.css?v=48f9b82821">
-<link rel="stylesheet" href="atividades.css?v=48f9b82821">
-<link rel="stylesheet" href="setup.css?v=48f9b82821">
-<link rel="stylesheet" href="hoje.css?v=48f9b82821">
-<link rel="stylesheet" href="funil.css?v=48f9b82821">
+<link rel="stylesheet" id="painel-tema" href="painel-a.css?v=f1ad3a0616">
+<link rel="stylesheet" href="cirurgias.css?v=f1ad3a0616">
+<link rel="stylesheet" href="pacientes.css?v=f1ad3a0616">
+<link rel="stylesheet" href="atividades.css?v=f1ad3a0616">
+<link rel="stylesheet" href="setup.css?v=f1ad3a0616">
+<link rel="stylesheet" href="hoje.css?v=f1ad3a0616">
+<link rel="stylesheet" href="funil.css?v=f1ad3a0616">
 <style>
 body { margin: 0; }
 :focus-visible { outline: 3px solid var(--fc-accent); outline-offset: 2px; }
@@ -247,7 +247,7 @@ small.sv { display: block; color: var(--fc-ink-3); font-size: var(--fc-t-rotulo)
 .esq-linha { height: 22px; }
 
 /* página Cirurgias: o estilo da fila está em cirurgias.css */
-#pg-funil, #pg-cirurgias, #pg-setup, #pg-onboarding, #pg-atividades { display: flex; flex-direction: column; gap: var(--fc-e-3); }
+#pg-funil, #pg-cirurgias, #pg-setup, #pg-onboarding, #pg-atividades, #pg-ontem { display: flex; flex-direction: column; gap: var(--fc-e-3); }
 /* página Setup: o quadro é desenho do painel (setup.js, estilo em setup.css). */
 /* página Onboarding: o mapa vive num iframe com script próprio e sandbox (onboarding.js). O iframe tem a altura inteira do mapa (o onboarding.js
    recebe a medida de dentro; 480px é só até medir): quem rola é a página, nunca o iframe. As abas do mapa sobem para a página (#onb-abas). */
@@ -292,6 +292,7 @@ td.txt small.sv { white-space: nowrap; }
       <button type="button" data-pagina="setup" aria-pressed="false">Setup</button>
       <button type="button" data-pagina="atividades" aria-pressed="false">Atividades</button>
       <button type="button" data-pagina="onboarding" aria-pressed="false">Onboarding</button>
+      <button type="button" data-pagina="ontem" aria-pressed="false">Ads ontem</button>
     </nav>
     <div class="topo-dir">
       <span class="login-estado"><span class="ponto" aria-hidden="true"></span><span><span id="estado-login">Sem login</span><span id="estado-carga" hidden>, atualizando</span></span></span>
@@ -328,6 +329,7 @@ td.txt small.sv { white-space: nowrap; }
 <div class="mais-painel" id="mais-painel" hidden>
   <button type="button" data-pagina="atividades" aria-pressed="false">Atividades</button>
   <button type="button" data-pagina="onboarding" aria-pressed="false">Onboarding</button>
+  <button type="button" data-pagina="ontem" aria-pressed="false">Ads ontem</button>
   <button type="button" id="btn-mais-conta">Conta e tema</button>
 </div>
 
@@ -523,6 +525,20 @@ td.txt small.sv { white-space: nowrap; }
         </div>
       </section>
 
+      <section id="pg-ontem" data-tela="ontem" aria-labelledby="t-ontem" hidden>
+        <h1 class="fc-h2" id="t-ontem">Ads ontem</h1>
+        <section class="bloco fc-cartao" id="bloco-ontem">
+          <div class="cab">
+            <h2 class="fc-h3" id="t-ontem-dia">Por conta</h2>
+            <div class="seg" role="group" aria-label="Tabela">
+              <button type="button" data-aba-ontem="custo" aria-pressed="true">Custo e retorno</button>
+              <button type="button" data-aba-ontem="conv" aria-pressed="false">Conversões</button>
+              <button type="button" data-aba-ontem="vol" aria-pressed="false">Volumes</button>
+            </div>
+          </div>
+          <div class="rolagem" tabindex="0" id="ontem-corpo"></div>
+        </section>
+      </section>
       <section id="pg-atividades" data-tela="atividades" aria-labelledby="t-atividades" hidden>
         <div class="cir-cab">
           <h1 class="fc-h2" id="t-atividades">Atividades dos clientes</h1>
@@ -546,15 +562,16 @@ td.txt small.sv { white-space: nowrap; }
     </section>
   </main>
 </div>
-<script src="config.js?v=48f9b82821"></script>
-<script src="followup.js?v=48f9b82821"></script>
-<script src="cirurgias.js?v=48f9b82821"></script>
-<script src="pacientes.js?v=48f9b82821"></script>
-<script src="setup.js?v=48f9b82821"></script>
-<script src="onboarding.js?v=48f9b82821"></script>
-<script src="modulos.js?v=48f9b82821"></script>
-<script src="atividades.js?v=48f9b82821"></script>
-<script src="hoje.js?v=48f9b82821"></script>
-<script src="painel.js?v=48f9b82821"></script>
+<script src="config.js?v=f1ad3a0616"></script>
+<script src="followup.js?v=f1ad3a0616"></script>
+<script src="cirurgias.js?v=f1ad3a0616"></script>
+<script src="pacientes.js?v=f1ad3a0616"></script>
+<script src="setup.js?v=f1ad3a0616"></script>
+<script src="onboarding.js?v=f1ad3a0616"></script>
+<script src="modulos.js?v=f1ad3a0616"></script>
+<script src="atividades.js?v=f1ad3a0616"></script>
+<script src="hoje.js?v=f1ad3a0616"></script>
+<script src="ontem.js?v=f1ad3a0616"></script>
+<script src="painel.js?v=f1ad3a0616"></script>
 </body>
 </html>
