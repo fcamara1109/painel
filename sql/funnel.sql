@@ -4,12 +4,12 @@
 -- paciente é contado DISTINTO dentro do período (as views contam por dia), e o total é
 -- distinto no intervalo inteiro (ROLLUP), nunca a soma das linhas.
 -- Parâmetros: @tenant, @start_date, @end_date, @grain, @basis ('event'|'lead') e os arrays
--- @attribution, @procedure, @location, @modality, @event_type, @campaign, @ad_group, e @channels (canais marcados no filtro Canal, só quando a seleção é parcial).
+-- @attribution, @procedure, @location, @modality, @event_type, @campaign, @ad_group, e @channels (canais marcados no filtro Canal, só quando a seleção é parcial), e @end_ts (TIMESTAMP, nulo = sem corte: com valor, evento de paciente só entra com event_timestamp < @end_ts; gasto de mídia e custo fixo não são cortados, a tela de hoje troca a mídia pelo número do Google Ads por hora). Quem consulta passa @end_ts sempre (null explícito): o BigQuery exige o parâmetro declarado.
 -- Base 'lead': eventos de paciente caem na cohort_date; gasto, impressões e cliques ficam na data deles.
 -- Retorno fica fora (visit_type 'return' do BQ): ver is_return em _prelude.sql.
 -- Filtro de procedimento, local, modalidade ou tipo de evento não se aplica ao gasto: com
 -- qualquer um ativo, gasto, impressões, cliques, custos, CTR, clique->lead e ROAS saem NULL.
--- Cliente sem nenhuma linha de gasto de mídia (ad_spend) também sai NULL: vazio, nunca 0 que pareça real.
+-- Cliente sem nenhuma linha de gasto de mídia (ad_spend) também sai NULL: vazio, nunca 0 que pareça real. Exceção (has_fixed): cliente sem mídia mas com custo fixo (`fixed_cost`) sai com o fixo em fixed_spend e spend, e os custos por etapa (CPL, CPA, CPR, ROAS, ROI) usam esse gasto; impressões, cliques, CPM, CPC e CTR seguem NULL (são só de mídia).
 -- Comparação: a linha 'total' traz também o período anterior, com os MESMOS cliente, base e filtros. Regra em prev_window
 -- (_prelude.sql): mês inteiro contra o(s) mês(es) inteiro(s) anterior(es); trecho do mês contra o mesmo trecho do mês anterior;
 -- outro intervalo, mesma duração logo antes. *_chg = variação relativa (0,12 = +12%), *_pp = mudança de
@@ -33,7 +33,10 @@ WITH
 cfg AS (
   SELECT (n_items(@procedure) + n_items(@location) + n_items(@modality) + n_items(@event_type)) = 0
     AND EXISTS (SELECT 1 FROM `analytics.funnel_events_attributed` WHERE tenant = @tenant AND event_name = 'ad_spend') AS has_spend,
-    (n_items(@attribution) + n_items(@campaign) + n_items(@ad_group)) = 0 AS fixed_applies
+    (n_items(@attribution) + n_items(@campaign) + n_items(@ad_group)) = 0 AS fixed_applies,
+    (n_items(@procedure) + n_items(@location) + n_items(@modality) + n_items(@event_type)) = 0
+    AND (n_items(@attribution) + n_items(@campaign) + n_items(@ad_group)) = 0
+    AND EXISTS (SELECT 1 FROM `raw.events` WHERE tenant = @tenant AND event_name = 'fixed_cost' AND JSON_VALUE(body, '$._debug') IS NULL) AS has_fixed
 ),
 win AS (
   SELECT
@@ -77,6 +80,7 @@ dated_events AS (
   WHERE e.tenant = @tenant
     AND e.event_name != 'fixed_cost'
     AND counts_in_funnel(v.visit_type)
+    AND (@end_ts IS NULL OR e.event_name = 'ad_spend' OR e.event_timestamp < @end_ts)
     AND IF(
       e.event_name = 'ad_spend',
       cfg.has_spend AND spend_matches(e.attribution, e.campaign, e.ad_group_name, @attribution, @campaign, @ad_group),
@@ -143,9 +147,9 @@ metrics AS (
     channel,
     span,
     period,
-    IF(cfg.has_spend, spend, NULL) AS spend,
+    IF(cfg.has_spend OR cfg.has_fixed, spend, NULL) AS spend,
     IF(cfg.has_spend, media_spend, NULL) AS media_spend,
-    IF(cfg.has_spend, fixed_spend, NULL) AS fixed_spend,
+    IF(cfg.has_spend OR cfg.has_fixed, fixed_spend, NULL) AS fixed_spend,
     IF(cfg.has_spend, impressions, NULL) AS impressions,
     IF(cfg.has_spend, clicks, NULL) AS clicks,
     leads,
@@ -158,11 +162,11 @@ metrics AS (
     physician_fee,
     IF(cfg.has_spend, SAFE_DIVIDE(media_spend * 1000, impressions), NULL) AS cpm,
     IF(cfg.has_spend, SAFE_DIVIDE(media_spend, clicks), NULL) AS cpc,
-    IF(cfg.has_spend, SAFE_DIVIDE(NULLIF(spend, 0), leads), NULL) AS cpl,
-    IF(cfg.has_spend, SAFE_DIVIDE(NULLIF(spend, 0), marked_patients), NULL) AS cpa,
-    IF(cfg.has_spend, SAFE_DIVIDE(NULLIF(spend, 0), completed_patients), NULL) AS cpr,
-    IF(cfg.has_spend, SAFE_DIVIDE(physician_fee, spend), NULL) AS roas_honorario,
-    IF(cfg.has_spend, SAFE_DIVIDE(physician_fee - spend, spend), NULL) AS roi,
+    IF(cfg.has_spend OR cfg.has_fixed, SAFE_DIVIDE(NULLIF(spend, 0), leads), NULL) AS cpl,
+    IF(cfg.has_spend OR cfg.has_fixed, SAFE_DIVIDE(NULLIF(spend, 0), marked_patients), NULL) AS cpa,
+    IF(cfg.has_spend OR cfg.has_fixed, SAFE_DIVIDE(NULLIF(spend, 0), completed_patients), NULL) AS cpr,
+    IF(cfg.has_spend OR cfg.has_fixed, SAFE_DIVIDE(physician_fee, spend), NULL) AS roas_honorario,
+    IF(cfg.has_spend OR cfg.has_fixed, SAFE_DIVIDE(physician_fee - spend, spend), NULL) AS roi,
     IF(cfg.has_spend, SAFE_DIVIDE(clicks, impressions), NULL) AS ctr,
     IF(cfg.has_spend, SAFE_DIVIDE(leads, clicks), NULL) AS click_to_lead,
     SAFE_DIVIDE(marked_patients, leads) AS lead_to_marked,
@@ -176,7 +180,7 @@ metrics AS (
     SAFE_DIVIDE(marked_patients, leads) AS marked_of_leads,
     SAFE_DIVIDE(scheduled_patients, leads) AS scheduled_of_leads,
     SAFE_DIVIDE(completed_patients, leads) AS completed_of_leads,
-    IF(cfg.has_spend, SAFE_DIVIDE(NULLIF(spend, 0), scheduled_patients), NULL) AS cost_per_scheduled
+    IF(cfg.has_spend OR cfg.has_fixed, SAFE_DIVIDE(NULLIF(spend, 0), scheduled_patients), NULL) AS cost_per_scheduled
     FROM spent
     CROSS JOIN cfg
 )

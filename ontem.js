@@ -26,11 +26,13 @@
   }
 
   // -> { linhas: [{tenant, ...}], total: {...} | null }, linhas em ordem de gasto de mídia (maior primeiro).
-  function monta(porTenant) {
+  // opcoes.todos: a tela de hoje (Ads no /wpp) não descarta quem não gastou: os leads dele entram no Total. Sem a opção, só quem gastou.
+  function monta(porTenant, opcoes) {
+    const todos = !!(opcoes && opcoes.todos);
     const linhas = [];
     Object.keys(porTenant).forEach((t) => {
       const r = (porTenant[t] || []).find((x) => x.period === 'total' && (x.channel || 'all') === 'all');
-      if (r && Number(r.media_spend) > 0) linhas.push(Object.assign({}, r, { tenant: t }));
+      if (r && (todos || Number(r.media_spend) > 0)) linhas.push(Object.assign({}, r, { tenant: t }));
     });
     linhas.sort((a, b) => Number(b.media_spend) - Number(a.media_spend));
     if (!linhas.length) return { linhas, total: null };

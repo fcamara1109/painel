@@ -379,8 +379,9 @@
     if (Array.isArray(valor)) {
       return { name: nome, parameterType: { type: 'ARRAY', arrayType: { type: 'STRING' } }, parameterValue: { arrayValues: valor.map((v) => ({ value: v })) } };
     }
-    const tipo = nome === 'start_date' || nome === 'end_date' ? 'DATE' : 'STRING';
-    return { name: nome, parameterType: { type: tipo }, parameterValue: { value: valor } };
+    const tipo = nome === 'start_date' || nome === 'end_date' ? 'DATE' : nome === 'end_ts' ? 'TIMESTAMP' : 'STRING';
+    // nulo: sem `value` (o REST lê como NULL, mas o parâmetro precisa estar declarado com o tipo)
+    return { name: nome, parameterType: { type: tipo }, parameterValue: valor === null || valor === undefined ? {} : { value: valor } };
   }
 
   function converte(valor, tipo) {
@@ -1329,7 +1330,7 @@
       const p = parametros();
       canaisConsultados = p.channels.join();
       const [funil, realizados, marcacoes, opcoes] = await Promise.all([
-        consulta('funnel', p),
+        consulta('funnel', { ...p, end_ts: null }), // end_ts nulo: sem corte (o funnel.sql exige o parâmetro declarado)
         consulta('completed', p),
         consulta('marked', p),
         comOpcoes ? consulta('options', p) : Promise.resolve(null),
@@ -1839,7 +1840,7 @@
       const dia = ontemIso();
       const comMidia = (state.tenants || []).filter((t) => Number(t.spend_rows) > 0).map((t) => t.tenant);
       const vazios = Object.fromEntries(FILTROS.map((f) => [f[0], []]));
-      const rs = await Promise.allSettled(comMidia.map((t) => consulta('funnel', { tenant: t, start_date: dia, end_date: dia, grain: 'day', basis: state.basis, channels: [], ...vazios })));
+      const rs = await Promise.allSettled(comMidia.map((t) => consulta('funnel', { tenant: t, start_date: dia, end_date: dia, grain: 'day', basis: state.basis, channels: [], end_ts: null, ...vazios })));
       if (meu !== seqOntem) return;
       if (rs.some((r) => r.status === 'rejected' && r.reason instanceof AuthError)) return;
       const por = {};
