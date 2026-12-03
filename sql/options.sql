@@ -13,6 +13,7 @@ visit_types AS (
 rows_in_range AS (
   SELECT
     e.event_name,
+    e.upsell_event_flag,
     COALESCE(ch.channel, media_channel(NULL)) AS channel,
     e.attribution,
     IF(e.event_name = 'ad_spend', NULL, norm_procedure(e.procedure_name)) AS procedure_name,
@@ -38,6 +39,8 @@ SELECT filter, value, n FROM (
   SELECT 'modality', modality, COUNT(*) FROM rows_in_range WHERE modality IS NOT NULL GROUP BY modality
   UNION ALL
   SELECT 'event_type', event_name, COUNT(*) FROM rows_in_range WHERE event_name != 'ad_spend' GROUP BY event_name
+  UNION ALL
+  SELECT 'event_type', 'upsell', COUNTIF(upsell_event_flag = 1) FROM rows_in_range HAVING COUNTIF(upsell_event_flag = 1) > 0
   UNION ALL
   SELECT 'channel', channel, SUM(n) FROM (
     SELECT channel, COUNT(*) AS n FROM rows_in_range GROUP BY channel

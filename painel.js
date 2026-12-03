@@ -21,9 +21,6 @@
     ['campaign', 'Campanha', 'Todas'],
     ['ad_group', 'Grupo', 'Todos'],
   ];
-  // Estes quatro não se aplicam ao gasto (ver sql/funnel.sql).
-  const FILTROS_SEM_CUSTO = ['procedure', 'location', 'modality', 'event_type'];
-
   // Canais de aquisição são DADO, não código: 'all' é o painel inteiro e o SQL devolve uma visão por canal que existe nos dados
   // (coluna channel: google_ads, meta_ads, doctoralia...) e, numa seleção parcial de canais, a visão 'selected'. Canal novo (outra plataforma de mídia, outro custo fixo) aparece sozinho.
   // O texto na tela vem do id: google_ads vira "Google Ads".
@@ -573,8 +570,6 @@
   }
 
   function atualizaAvisos() {
-    const semCusto = FILTROS_SEM_CUSTO.some((k) => state.filters[k].length > 0);
-    $('aviso-custo').hidden = !semCusto;
     $('aviso-midia').hidden = !semMidia();
   }
 
@@ -794,8 +789,8 @@
         const nota = comNota && semValor > 0 ? `<small class="sv">${NF0.format(semValor)} sem valor</small>` : '';
         return celula(r[campo], tipo, campo, nota);
       }).join('');
-      // Período sem gasto na aba de custo: um aviso na 1ª célula no lugar da fileira de "-" (não vale com filtro que anula o custo).
-      const semGasto = state.aba === 'custo' && r.period !== 'total' && (r.spend === null || r.spend === undefined) && !FILTROS_SEM_CUSTO.some((k) => state.filters[k].length > 0);
+      // Período sem gasto na aba de custo: um aviso na 1ª célula no lugar da fileira de "-".
+      const semGasto = state.aba === 'custo' && r.period !== 'total' && (r.spend === null || r.spend === undefined);
       const linha = semGasto ? cols.map(([campo], i) => `<td data-col="${campo}"${i === 0 ? ' class="sem-gasto">sem gasto' : '>'}</td>`).join('') : cels;
       return `<tr${r.period === 'total' ? ' class="total"' : ''} data-period="${esc(r.period)}"><td data-col="period">${esc(rotuloPeriodo(r.period, grao))}</td>${linha}</tr>`;
     }).join('');

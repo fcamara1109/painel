@@ -7,8 +7,8 @@
 -- @attribution, @procedure, @location, @modality, @event_type, @campaign, @ad_group, e @channels (canais marcados no filtro Canal, só quando a seleção é parcial), e @end_ts (TIMESTAMP, nulo = sem corte: com valor, evento de paciente só entra com event_timestamp < @end_ts; gasto de mídia e custo fixo não são cortados, a tela de hoje troca a mídia pelo número do Google Ads por hora). Quem consulta passa @end_ts sempre (null explícito): o BigQuery exige o parâmetro declarado.
 -- Base 'lead': eventos de paciente caem na cohort_date; gasto, impressões e cliques ficam na data deles.
 -- Retorno fica fora (visit_type 'return' do BQ): ver is_return em _prelude.sql.
--- Filtro de procedimento, local, modalidade ou tipo de evento não se aplica ao gasto: com
--- qualquer um ativo, gasto, impressões, cliques, custos, CTR, clique->lead e ROAS saem NULL.
+-- Filtro de procedimento, local, modalidade ou tipo de evento tira só a linha do evento (Felipe, 03/12/2026): gasto de mídia e custo fixo
+-- ficam inteiros e todas as métricas seguem calculadas sobre os eventos que sobram. Filtro que tira todos os eventos: honorário 0, divisão por zero NULL.
 -- Cliente sem nenhuma linha de gasto de mídia (ad_spend) também sai NULL: vazio, nunca 0 que pareça real. Exceção (has_fixed): cliente sem mídia mas com custo fixo (`fixed_cost`) sai com o fixo em fixed_spend e spend, e os custos por etapa (CPL, CPA, CPR, ROAS, ROI) usam esse gasto; impressões, cliques, CPM, CPC e CTR seguem NULL (são só de mídia).
 -- Comparação: a linha 'total' traz também o período anterior, com os MESMOS cliente, base e filtros. Regra em prev_window
 -- (_prelude.sql): mês inteiro contra o(s) mês(es) inteiro(s) anterior(es); trecho do mês contra o mesmo trecho do mês anterior;
@@ -21,8 +21,8 @@
 -- Custo fixo de aquisição do canal: eventos `fixed_cost` do raw.events (1 por mês por custo: body.channel, body.month 'AAAA-MM', event_value =
 -- valor do mês; escritos por _shared/tools/custo_fixo_evento.py). Aqui o valor do mês é rateado por dia (valor / dias do mês)
 -- e entra no gasto (spend = mídia + custo fixo; media_spend e fixed_spend saem separados). CPM, CPC e CTR seguem só a mídia.
--- O custo fixo vale só sem filtro de atribuição, campanha ou grupo (não se atribui a um grupo de anúncio) e, como a mídia, sai NULL
--- com filtro de procedimento, local, modalidade ou tipo de evento. ROI = (honorário - gasto) / gasto, NULL nas mesmas condições do ROAS.
+-- O custo fixo vale só sem filtro de atribuição, campanha ou grupo (não se atribui a um grupo de anúncio).
+-- ROI = (honorário - gasto) / gasto, NULL nas mesmas condições do ROAS.
 -- Seleção parcial de canais (2 ou mais, mas nem todos; só existe com 3 canais ou mais): paciente distinto e taxa não somam entre canais, então o
 -- JS nunca soma linhas de canal. Com @channels preenchido, cada evento desses canais sai também na visão 'selected' (mesmas contas, mesmo ROLLUP e
 -- mesma comparação com o período anterior das demais visões). @channels vazio: não existe visão 'selected'. Nenhum canal marcado ou todos os canais
@@ -31,11 +31,9 @@
 WITH
 -- @event_channel
 cfg AS (
-  SELECT (n_items(@procedure) + n_items(@location) + n_items(@modality) + n_items(@event_type)) = 0
-    AND EXISTS (SELECT 1 FROM `analytics.funnel_events_attributed` WHERE tenant = @tenant AND event_name = 'ad_spend') AS has_spend,
+  SELECT EXISTS (SELECT 1 FROM `analytics.funnel_events_attributed` WHERE tenant = @tenant AND event_name = 'ad_spend') AS has_spend,
     (n_items(@attribution) + n_items(@campaign) + n_items(@ad_group)) = 0 AS fixed_applies,
-    (n_items(@procedure) + n_items(@location) + n_items(@modality) + n_items(@event_type)) = 0
-    AND (n_items(@attribution) + n_items(@campaign) + n_items(@ad_group)) = 0
+    (n_items(@attribution) + n_items(@campaign) + n_items(@ad_group)) = 0
     AND EXISTS (SELECT 1 FROM `raw.events` WHERE tenant = @tenant AND event_name = 'fixed_cost' AND JSON_VALUE(body, '$._debug') IS NULL) AS has_fixed
 ),
 win AS (
@@ -85,7 +83,7 @@ dated_events AS (
       e.event_name = 'ad_spend',
       cfg.has_spend AND spend_matches(e.attribution, e.campaign, e.ad_group_name, @attribution, @campaign, @ad_group),
       event_matches(
-        e.attribution, e.procedure_name, e.location, e.modality, e.event_name, e.lead_campaign, e.lead_ad_group_name,
+        e.attribution, e.procedure_name, e.location, e.modality, e.event_name, e.upsell_event_flag, e.lead_campaign, e.lead_ad_group_name,
         @attribution, @procedure, @location, @modality, @event_type, @campaign, @ad_group
       )
     )
@@ -134,7 +132,7 @@ agg AS (
     COUNT(DISTINCT IF(completed_event_flag = 1 AND event_value IS NOT NULL AND physician_fee IS NOT NULL, patient_key, NULL)) AS completed_with_value,
     COUNT(DISTINCT IF(upsell_event_flag = 1, patient_key, NULL)) AS upsell_patients,
     SUM(IF(event_name = 'attended', SAFE_CAST(event_value AS FLOAT64), 0)) AS billed_amount,
-    SUM(IF(event_name = 'attended', physician_fee, NULL)) AS physician_fee
+    COALESCE(SUM(IF(event_name = 'attended', physician_fee, NULL)), 0) AS physician_fee
   FROM joined
   GROUP BY GROUPING SETS ((channel_view, span, period_start), (channel_view, span))  -- ROLLUP por canal
   HAVING GROUPING(span) = 0 AND (span = 'cur' OR GROUPING(period_start) = 1)  -- períodos só do atual; do anterior, só o total

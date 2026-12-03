@@ -61,7 +61,7 @@ CREATE TEMP FUNCTION in_filter(v STRING, f ARRAY<STRING>) AS (n_items(f) = 0 OR 
 
 -- Evento de paciente: campanha e grupo são os do LEAD (lead_campaign, lead_ad_group_name).
 CREATE TEMP FUNCTION event_matches(
-  attribution STRING, procedure_name STRING, location STRING, modality STRING, event_name STRING,
+  attribution STRING, procedure_name STRING, location STRING, modality STRING, event_name STRING, upsell_event_flag INT64,
   lead_campaign STRING, lead_ad_group_name STRING,
   f_attribution ARRAY<STRING>, f_procedure ARRAY<STRING>, f_location ARRAY<STRING>,
   f_modality ARRAY<STRING>, f_event_type ARRAY<STRING>, f_campaign ARRAY<STRING>, f_ad_group ARRAY<STRING>
@@ -70,7 +70,7 @@ CREATE TEMP FUNCTION event_matches(
   AND in_filter(norm_procedure(procedure_name), f_procedure)
   AND in_filter(norm_location(location), f_location)
   AND in_filter(norm_modality(modality), f_modality)
-  AND in_filter(event_name, f_event_type)
+  AND (in_filter(event_name, f_event_type) OR (COALESCE(upsell_event_flag, 0) = 1 AND 'upsell' IN UNNEST(f_event_type)))
   AND in_filter(label_campaign(lead_campaign), f_campaign)
   AND in_filter(label_ad_group(lead_ad_group_name), f_ad_group)
 );

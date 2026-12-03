@@ -38,7 +38,7 @@ WHERE m.tenant = @tenant
   AND counts_in_funnel(v.visit_type)
   AND IF(@basis = 'lead', m.cohort_date, m.event_date) BETWEEN @start_date AND @end_date
   AND event_matches(
-    e.attribution, e.procedure_name, e.location, e.modality, e.event_name, e.lead_campaign, e.lead_ad_group_name,
+    e.attribution, e.procedure_name, e.location, e.modality, e.event_name, e.upsell_event_flag, e.lead_campaign, e.lead_ad_group_name,
     @attribution, @procedure, @location, @modality, @event_type, @campaign, @ad_group
   )
 ORDER BY metric_date DESC, m.event_id;
