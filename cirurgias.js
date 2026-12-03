@@ -191,7 +191,7 @@
     const aparece = (k) => !ui.fato || (ui.fato === 'parados' ? k === 'esfriando' || k === 'frios' : k === ui.fato);
     const porGrupo = Object.fromEntries(GRUPOS.map(([k]) => [k, fila.filter((r) => r.grupo === k).length]));
     const filtro = (k, titulo, n) => `<button type="button" class="cir-filtro" data-act="fato" data-fato="${k}" aria-pressed="${k === 'podem' ? ui.fato === null : ui.fato === k}"${n === 0 && k !== 'podem' ? ' disabled' : ''}>${esc(titulo)} <span class="cir-filtro-n">${nf0.format(n)}</span></button>`;
-    const barra = fila.length ? `<div class="cir-filtros" role="group" aria-label="Filtrar a lista">${filtro('podem', 'Todos', fila.length)}${GRUPOS.map(([k, titulo]) => filtro(k, titulo, porGrupo[k])).join('')}</div>` : '';
+    const barra = fila.length ? `<div class="cir-filtros" role="group" aria-label="Filtrar a lista">${filtro('podem', 'Podem operar', fila.length)}${GRUPOS.map(([k, titulo]) => filtro(k, titulo, porGrupo[k])).join('')}</div>` : '';
     $('cir-fila').innerHTML = barra + (GRUPOS.map(([k, titulo, regra]) => {
       const doGrupo = fila.filter((r) => r.grupo === k);
       if (!doGrupo.length || !aparece(k)) return '';
