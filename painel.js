@@ -21,8 +21,8 @@
     ['campaign', 'Campanha', 'Todas'],
     ['ad_group', 'Grupo', 'Todos'],
   ];
-  // Estes quatro não se aplicam ao gasto (ver sql/funnel.sql).
-  const FILTROS_SEM_CUSTO = ['procedure', 'location', 'modality', 'event_type'];
+  // Estes três não se aplicam ao gasto (ver sql/funnel.sql).
+  const FILTROS_SEM_CUSTO = ['location', 'modality', 'event_type'];
 
   // Canais de aquisição são DADO, não código: 'all' é o painel inteiro e o SQL devolve uma visão por canal que existe nos dados
   // (coluna channel: google_ads, meta_ads, doctoralia...) e, numa seleção parcial de canais, a visão 'selected'. Canal novo (outra plataforma de mídia, outro custo fixo) aparece sozinho.
@@ -198,7 +198,7 @@
 
   // Topo em dois andares (redesign, 13/11/2026): GLOBAIS no andar de cima, sempre iguais; LOCAIS só dentro de um cliente (seletor + Funil | Cirurgias | Pacientes).
   // Sem ?pagina abre o Hoje.
-  const GLOBAIS = { hoje: 'Objetivos', clientes: 'Clientes', setup: 'Setup', atividades: 'Atividades', onboarding: 'Onboarding', ontem: 'Ads ontem' };
+  const GLOBAIS = { hoje: 'Objetivos', clientes: 'Clientes', setup: 'Setup', atividades: 'Atividades', onboarding: 'Onboarding' };
   const LOCAIS = { funil: 'Funil', cirurgias: 'Cirurgias', pacientes: 'Pacientes' };
   function paginaDaUrl() {
     const p = new URLSearchParams(location.search).get('pagina');
@@ -1240,7 +1240,6 @@
     $('pg-setup').hidden = pagina !== 'setup';
     $('pg-onboarding').hidden = pagina !== 'onboarding';
     $('pg-atividades').hidden = pagina !== 'atividades';
-    $('pg-ontem').hidden = pagina !== 'ontem';
     document.querySelector('[data-nav="local"]').hidden = !LOCAIS[pagina]; // andar local só dentro de um cliente
     document.querySelectorAll('[data-pagina]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pagina === pagina)));
     $('mais-painel').hidden = true;
@@ -1310,7 +1309,6 @@
     if (state.pagina === 'setup') return carregaSetup();
     if (state.pagina === 'onboarding') return carregaOnboarding();
     if (state.pagina === 'atividades') return carregaAtividades();
-    if (state.pagina === 'ontem') return carregaOntem();
     if (state.start > state.end) {
       mostraErro('A data inicial vem depois da final.');
       return;
@@ -1579,11 +1577,6 @@
       agenda(false);
     }));
 
-    document.querySelectorAll('[data-aba-ontem]').forEach((b) => b.addEventListener('click', () => {
-      abaOntem = b.dataset.abaOntem;
-      renderOntem();
-    }));
-
     document.querySelectorAll('[data-aba]').forEach((b) => b.addEventListener('click', () => {
       state.aba = b.dataset.aba;
       if ($('painel').classList.contains('carregando')) atualizaTituloDetalhe(); // a tabela vem com a resposta
@@ -1807,52 +1800,6 @@
         app.removeAttribute('aria-busy');
       }
     }
-  }
-
-  // ------------------------------------------------------------ Ads ontem (todas as contas, dia anterior). Cálculo em ontem.js.
-  let abaOntem = 'custo';
-  let dadoOntem = null; // null = carregando, false = erro, {dia, linhas, total, falhas}
-  let seqOntem = 0;
-  function ontemIso() { const d = new Date(); d.setDate(d.getDate() - 1); return isoLocal(d); }
-
-  function renderOntem() {
-    document.querySelectorAll('[data-aba-ontem]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.abaOntem === abaOntem)));
-    const alvo = $('ontem-corpo');
-    if (dadoOntem === null) { alvo.innerHTML = '<p class="txt">Carregando...</p>'; return; }
-    if (dadoOntem === false) { alvo.innerHTML = '<p class="txt">Não consegui ler os dados de ontem. Tente de novo em instantes.</p>'; return; }
-    $('t-ontem-dia').textContent = `Por conta, ${fmtData(dadoOntem.dia)}`;
-    const cols = ABAS[abaOntem];
-    const cab = cols.map((c) => `<th>${esc(c[1])}</th>`).join('');
-    const linha = (r, nome, cls) => `<tr${cls ? ` class="${cls}"` : ''} data-tenant="${esc(r.tenant)}"><td data-col="tenant">${esc(nome)}</td>${cols.map(([campo, , tipo]) => celula(r[campo], tipo, campo)).join('')}</tr>`;
-    const corpo = dadoOntem.linhas.map((r) => linha(r, rotuloCliente(r.tenant))).join('') + (dadoOntem.total ? linha(dadoOntem.total, 'Total', 'total') : '');
-    const vazio = dadoOntem.linhas.length ? '' : `<tr><td colspan="${cols.length + 1}" class="txt">Nenhuma conta gastou ontem.</td></tr>`;
-    const aviso = dadoOntem.falhas.length ? `<p class="txt">Sem dado de: ${esc(dadoOntem.falhas.join(', '))}.</p>` : '';
-    alvo.innerHTML = `<table data-tabela="ontem-${abaOntem}"><thead><tr><th>Conta</th>${cab}</tr></thead><tbody>${corpo}${vazio}</tbody></table>${aviso}`;
-  }
-
-  // Um funnel.sql por cliente com mídia, só o dia de ontem, sem filtro e sem canal (visão 'all'). Cada cliente falha sozinho.
-  async function carregaOntem() {
-    const meu = ++seqOntem;
-    dadoOntem = null;
-    renderOntem();
-    try {
-      await carregaClientes();
-      const dia = ontemIso();
-      const comMidia = (state.tenants || []).filter((t) => Number(t.spend_rows) > 0).map((t) => t.tenant);
-      const vazios = Object.fromEntries(FILTROS.map((f) => [f[0], []]));
-      const rs = await Promise.allSettled(comMidia.map((t) => consulta('funnel', { tenant: t, start_date: dia, end_date: dia, grain: 'day', basis: state.basis, channels: [], end_ts: null, ...vazios })));
-      if (meu !== seqOntem) return;
-      if (rs.some((r) => r.status === 'rejected' && r.reason instanceof AuthError)) return;
-      const por = {};
-      const falhas = [];
-      rs.forEach((r, i) => { if (r.status === 'fulfilled') por[comMidia[i]] = r.value; else falhas.push(rotuloCliente(comMidia[i])); });
-      if (falhas.length === comMidia.length && comMidia.length) { dadoOntem = false; renderOntem(); return; }
-      dadoOntem = Object.assign({ dia, falhas }, window.PainelOntem.monta(por));
-    } catch (e) {
-      if (e instanceof AuthError) return;
-      if (meu === seqOntem) dadoOntem = false;
-    }
-    if (meu === seqOntem) renderOntem();
   }
 
   function inicia() {
