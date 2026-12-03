@@ -1270,7 +1270,7 @@
     for (const c of state.canal) if (!canais.some((o) => o.value === c)) canais.push({ value: c, n: 0 });
     const campo = (chave, rotulo, opcoes, marcados, rotuloValor) => {
       const itens = opcoes.length
-        ? opcoes.map((o) => `<label><input type="checkbox" value="${esc(o.value)}" ${marcados.has(o.value) ? 'checked' : ''}> <span>${esc(rotuloValor(o.value))}</span><span class="n">${NF0.format(o.n)}</span></label>`).join('')
+        ? opcoes.slice().sort((x, y) => String(rotuloValor(x.value)).localeCompare(String(rotuloValor(y.value)), 'pt-BR')).map((o) => `<label><input type="checkbox" value="${esc(o.value)}" ${marcados.has(o.value) ? 'checked' : ''}> <span>${esc(rotuloValor(o.value))}</span></label>`).join('')
         : '<div class="vazio">Sem valores no período.</div>';
       return `<div class="filtro-campo"><span class="fc-rotulo">${esc(rotulo)}</span><details class="filtro" id="f-${chave}" data-filtro="${chave}" ${abertos.has(chave) ? 'open' : ''}><summary><span class="val">${esc(resumoFiltro(chave))}</span>${CHEVRON}</summary><div class="opcoes">${itens}</div></details></div>`;
     };
