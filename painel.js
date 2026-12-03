@@ -21,8 +21,8 @@
     ['campaign', 'Campanha', 'Todas'],
     ['ad_group', 'Grupo', 'Todos'],
   ];
-  // Estes três não se aplicam ao gasto (ver sql/funnel.sql).
-  const FILTROS_SEM_CUSTO = ['location', 'modality', 'event_type'];
+  // Estes quatro não se aplicam ao gasto (ver sql/funnel.sql).
+  const FILTROS_SEM_CUSTO = ['procedure', 'location', 'modality', 'event_type'];
 
   // Canais de aquisição são DADO, não código: 'all' é o painel inteiro e o SQL devolve uma visão por canal que existe nos dados
   // (coluna channel: google_ads, meta_ads, doctoralia...) e, numa seleção parcial de canais, a visão 'selected'. Canal novo (outra plataforma de mídia, outro custo fixo) aparece sozinho.

@@ -31,10 +31,10 @@
 WITH
 -- @event_channel
 cfg AS (
-  SELECT (n_items(@location) + n_items(@modality) + n_items(@event_type)) = 0
+  SELECT (n_items(@procedure) + n_items(@location) + n_items(@modality) + n_items(@event_type)) = 0
     AND EXISTS (SELECT 1 FROM `analytics.funnel_events_attributed` WHERE tenant = @tenant AND event_name = 'ad_spend') AS has_spend,
     (n_items(@attribution) + n_items(@campaign) + n_items(@ad_group)) = 0 AS fixed_applies,
-    (n_items(@location) + n_items(@modality) + n_items(@event_type)) = 0
+    (n_items(@procedure) + n_items(@location) + n_items(@modality) + n_items(@event_type)) = 0
     AND (n_items(@attribution) + n_items(@campaign) + n_items(@ad_group)) = 0
     AND EXISTS (SELECT 1 FROM `raw.events` WHERE tenant = @tenant AND event_name = 'fixed_cost' AND JSON_VALUE(body, '$._debug') IS NULL) AS has_fixed
 ),

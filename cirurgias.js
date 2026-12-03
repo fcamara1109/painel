@@ -124,6 +124,8 @@
     visto = { linhas: Object.fromEntries(linhas.map((r) => [String(r.erp_patient_id || ''), r])), ctx };
     const { fila, operaram, desistiram } = classifica(linhas, hoje, diasEntre);
     const grupos = { operaram, desistiram };
+    const noFiltro = (f) => fila.filter((r) => (f === 'parados' ? r.grupo === 'esfriando' || r.grupo === 'frios' : r.grupo === f)).length;
+    if (ui.fato && !noFiltro(ui.fato)) ui.fato = null;
 
     if (!linhas.length) {
       limpa();
@@ -177,7 +179,7 @@
     const marcadas = fila.filter((r) => r.proxima);
     const proxima = marcadas.length ? marcadas.reduce((a, b) => (a.last_interaction_date <= b.last_interaction_date ? a : b)) : null;
     // cada fato é um botão que filtra a lista (parados: Esfriando e Frios; proximas: Consulta marcada); clicar de novo limpa. "podem" é a lista inteira.
-    const fato = (n, texto, chave) => `<button type="button" class="cir-fato" data-fato="${chave}" data-act="fato" aria-pressed="${chave === 'podem' ? ui.fato === null : ui.fato === chave}"${n === 0 && chave !== 'podem' ? ' disabled' : ''}><span class="num">${nf0.format(n)}</span><span class="cir-fato-t">${texto}</span></button>`;
+    const fato = (n, texto, chave) => `<button type="button" class="cir-fato" data-fato="${chave}" data-act="fato" aria-pressed="${chave === 'podem' ? ui.fato === null : ui.fato === (chave === 'proximas' ? 'andamento' : chave)}"${n === 0 && chave !== 'podem' ? ' disabled' : ''}><span class="num">${nf0.format(n)}</span><span class="cir-fato-t">${texto}</span></button>`;
     $('cir-resumo').innerHTML = fila.length
       ? fato(fila.length, `${fila.length === 1 ? 'paciente pode' : 'pacientes podem'} operar`, 'podem')
         + fato(parados, `sem interação há mais de ${PARADO_DIAS} dias, ou sem registro`, 'parados')
@@ -186,14 +188,17 @@
           : 'consulta marcada', 'proximas')
       : '<p class="cir-fato-vazio">Ninguém na lista pode operar agora.</p>';
 
-    const aparece = (k) => !ui.fato || (ui.fato === 'parados' ? k === 'esfriando' || k === 'frios' : k === 'andamento');
-    $('cir-fila').innerHTML = GRUPOS.map(([k, titulo, regra]) => {
+    const aparece = (k) => !ui.fato || (ui.fato === 'parados' ? k === 'esfriando' || k === 'frios' : k === ui.fato);
+    const porGrupo = Object.fromEntries(GRUPOS.map(([k]) => [k, fila.filter((r) => r.grupo === k).length]));
+    const filtro = (k, titulo, n) => `<button type="button" class="cir-filtro" data-act="fato" data-fato="${k}" aria-pressed="${k === 'podem' ? ui.fato === null : ui.fato === k}"${n === 0 && k !== 'podem' ? ' disabled' : ''}>${esc(titulo)} <span class="cir-filtro-n">${nf0.format(n)}</span></button>`;
+    const barra = fila.length ? `<div class="cir-filtros" role="group" aria-label="Filtrar a lista">${filtro('podem', 'Todos', fila.length)}${GRUPOS.map(([k, titulo]) => filtro(k, titulo, porGrupo[k])).join('')}</div>` : '';
+    $('cir-fila').innerHTML = barra + (GRUPOS.map(([k, titulo, regra]) => {
       const doGrupo = fila.filter((r) => r.grupo === k);
       if (!doGrupo.length || !aparece(k)) return '';
       return `<section class="cir-grupo fc-cartao" data-grupo="${k}" aria-labelledby="cg-${k}">
 <h3 class="fc-h3 cir-gh" id="cg-${k}"><span class="cir-ponto" aria-hidden="true"></span><span class="cir-gt">${esc(titulo)}</span><span class="cir-gn">${nf0.format(doGrupo.length)}<span class="cir-so-leitor"> ${doGrupo.length === 1 ? 'paciente' : 'pacientes'}</span></span><span class="cir-regra">${esc(regra)}</span></h3>
 <ol class="cir-itens">${doGrupo.map(item).join('')}</ol></section>`;
-    }).join('') || '<div class="vazio-lista fc-cartao">Ninguém na lista pode operar agora.</div>';
+    }).join('') || '<div class="vazio-lista fc-cartao">Ninguém na lista pode operar agora.</div>');
 
     for (const s of secoes) {
       const lista = grupos[s];
@@ -310,9 +315,10 @@
     if (!el || !ultimo) return;
     const a = el.dataset.act;
     if (a === 'fato') {
-      ui.fato = el.dataset.fato === 'podem' || ui.fato === el.dataset.fato ? null : el.dataset.fato;
+      const pedido = el.dataset.fato === 'proximas' ? 'andamento' : el.dataset.fato;
+      ui.fato = pedido === 'podem' || ui.fato === pedido ? null : pedido;
       render(ultimo.linhas, ultimo.ctx);
-      const volta = document.querySelector(`#pg-cirurgias [data-fato="${el.dataset.fato}"]`);
+      const volta = document.querySelector(`#pg-cirurgias .${el.classList[0]}[data-fato="${el.dataset.fato}"]`);
       if (volta && !volta.disabled) volta.focus({ preventScroll: true });
     } else if (a === 'abre-linha') {
       const abrir = el.getAttribute('aria-expanded') !== 'true';

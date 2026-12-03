@@ -21,6 +21,13 @@
 
 /* a fila: um cartão por temperatura, linhas separadas por fio */
 #cir-fila { display: flex; flex-direction: column; gap: var(--fc-e-3); }
+.cir-filtros { display: flex; flex-wrap: nowrap; gap: var(--fc-e-1); overflow-x: auto; scrollbar-width: none; }
+.cir-filtro { flex: none; white-space: nowrap; }
+@media (min-width: 768px) { .cir-filtros { flex-wrap: wrap; overflow-x: visible; } }
+.cir-filtro { min-height: var(--fc-toque); padding: 0 var(--fc-e-2); border: 1px solid var(--fc-hair-forte); border-radius: var(--fc-r-campo); background: var(--fc-surface); color: inherit; font: inherit; cursor: pointer; }
+.cir-filtro[aria-pressed="true"] { border-color: var(--fc-accent); background: color-mix(in srgb, var(--fc-accent) 12%, var(--fc-surface)); font-weight: 600; }
+.cir-filtro:disabled { cursor: default; color: var(--fc-ink-2); opacity: .6; }
+.cir-filtro-n { color: var(--fc-ink-2); }
 .cir-grupo { padding: var(--fc-e-3) 0 0; overflow: hidden; }
 .cir-gh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--fc-e-1); padding: 0 var(--fc-e-3) var(--fc-e-2); }
 .cir-ponto { width: 12px; height: 12px; border-radius: 50%; background: var(--fc-accent); align-self: center; flex: none; margin-right: 2px; }
