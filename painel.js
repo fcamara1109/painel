@@ -1730,7 +1730,7 @@
         else v[fontes[i][0]] = r.value;
       });
       if (falhas.length === fontes.length) { window.PainelHoje.render(false, ctx); return; }
-      const comMidia = (state.tenants || []).filter((t) => Number(t.spend_rows) > 0).map((t) => t.tenant);
+      const comMidia = (state.tenants || []).filter((t) => Number(t.spend_rows) > 0 && !foraDoPainel(t.tenant)).map((t) => t.tenant);
       const ms = await Promise.allSettled(comMidia.map((t) => consulta('funnel_month', { tenant: t })));
       if (meu !== seqHoje) return;
       if (ms.some((r) => r.status === 'rejected' && r.reason instanceof AuthError)) return;
@@ -1749,6 +1749,8 @@
       }
     }
   }
+
+  const foraDoPainel = (t) => (window.TENANTS_FORA_DO_PAINEL || []).indexOf(t) >= 0;
 
   async function carregaHoje() {
     if (state.pagina === 'hoje') return carregaObjetivos();
@@ -1771,7 +1773,7 @@
       });
       if (falhas.length === FONTES_HOJE.length) { window.PainelHoje.render(false, ctx); return; }
       const pacientes = v.pacientes || [];
-      const donos = [...new Set(pacientes.map((p) => p.tenant))];
+      const donos = [...new Set(pacientes.map((p) => p.tenant))].filter((t) => !foraDoPainel(t));
       const estados = {};
       const sem = [];
       const es = await Promise.allSettled(donos.map((t) => acaoPaciente('state', { tenant: t })));

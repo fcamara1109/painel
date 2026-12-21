@@ -16,6 +16,7 @@
   const PRIO_SELO = { alta: 'Alta', media: 'Média', baixa: 'Baixa', cortesia: 'Cortesia' }; // sem prioridade não tem selo
   const SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
   const LISTA_VELHA_DIAS = 15;
+  const FORA = window.TENANTS_FORA_DO_PAINEL || [];
 
   const normPrio = (p) => {
     const s = String(p || '').toLowerCase().replace('é', 'e');
@@ -84,10 +85,11 @@
   }
 
   function montaClientes(dados, ctx) {
-    const lista = doQuadro(dados.foto, dados.eventos).map((c) => ({
+    const lista = doQuadro(dados.foto, dados.eventos).filter((c) => FORA.indexOf(c.tenant) < 0).map((c) => ({
       tenant: c.tenant, nome: c.titulo || ctx.nome(c.tenant), prio: c.prio, tipo: c.tipo, celulas: c.celulas, spend: null, naTabela: false,
     }));
     (dados.tenants || []).forEach((t) => {
+      if (FORA.indexOf(t.tenant) >= 0) return;
       let c = lista.filter((x) => x.tenant === t.tenant)[0];
       if (!c) { c = { tenant: t.tenant, nome: ctx.nome(t.tenant), prio: 'outros', tipo: '', celulas: null }; lista.push(c); }
       c.spend = Number(t.spend_rows);
@@ -432,5 +434,5 @@
     alvo.innerHTML = `<div data-estado="ok">${avisos}${listaClientes(clientes, sin, false, esc)}${rodape}</div>`;
   }
 
-  window.PainelHoje = { render, fotoRecente, medidas, situacao };
+  window.PainelHoje = { render, fotoRecente, medidas, situacao, montaClientes };
 })();

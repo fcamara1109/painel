@@ -7,11 +7,13 @@ window.MODULOS_SETUP = {
  "deep_research": "Pesquisa profunda",
  "brand_manual": "Manual de marca",
  "voice": "Tom de voz",
+ "voice_loop": "Loop de voz (self learning)",
  "site": "Site / landing page",
  "seo_pages": "Páginas SEO e GEO",
  "reputation": "Reputação",
  "doctoralia_paid": "Doctoralia pago",
  "ai_attendant": "IA de atendimento",
+ "free_return": "Retorno sem custo",
  "aura_admin": "IA administrativa (Aura)",
  "scheduling": "Agenda",
  "weekly_agenda": "Alerta da agenda",
@@ -26,3 +28,4 @@ window.MODULOS_SETUP = {
  "finance": "Financeiro",
  "customizations": "Personalizações"
 };
+window.TENANTS_FORA_DO_PAINEL = ["fitness", "impulse", "isabella", "mymetric"];
