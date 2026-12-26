@@ -41,7 +41,7 @@ CREATE TEMP FUNCTION counts_in_funnel(visit_type STRING) AS (NOT is_return(visit
 
 -- Canal de mídia (dado, não código): o canal de um gasto de mídia é a plataforma dele mais '_ads' ('google' vira
 -- 'google_ads', 'meta' vira 'meta_ads'). Plataforma ausente = a padrão (Google). Evento de paciente sem marca de
--- canal cai no canal de mídia padrão. Cliente com Meta Ads entra gravando ad_spend com platform = 'meta'.
+-- canal segue a regra do _channel.sql (mídia padrão com prova de anúncio, senão 'direct'). Cliente com Meta Ads entra gravando ad_spend com platform = 'meta'.
 CREATE TEMP FUNCTION default_platform() AS ('google');
 CREATE TEMP FUNCTION media_channel(platform STRING) AS (CONCAT(COALESCE(NULLIF(LOWER(TRIM(platform)), ''), default_platform()), '_ads'));
 

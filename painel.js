@@ -26,6 +26,7 @@
   // O texto na tela vem do id: google_ads vira "Google Ads".
   function rotuloCanal(id) {
     if (id === 'all' || id === 'selected') return 'Total';
+    if (id === 'direct') return 'Direto';
     return String(id).split('_').map((w) => (w === 'ads' ? 'Ads' : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
   }
 
