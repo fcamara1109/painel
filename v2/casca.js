@@ -39,7 +39,7 @@
     } catch (e) { return; }
   }
   function mostraLogin(msg) {
-    document.body.classList.add('sem-login');
+    document.body.classList.add('sem-login'); Movimento.larga();
     $('tela').innerHTML = `<section class="entrada"><h1>Entre para ver o mapa.</h1><p class="sub">${E(msg || 'Use a conta Google que tem acesso ao BigQuery.')}</p><button type="button" class="acao" data-entrar>Entrar com Google</button></section>`;
   }
   function carregaGIS() {
@@ -155,46 +155,51 @@
     get cliente() { return est.cliente; }, get parametros() { return est.parametros; }, get clientes() { return clientes; },
     hoje, nome, E, consulta, grava,
     vai(tela, { cliente, ...parametros } = {}) { est.tela = tela; if (cliente) est.cliente = cliente; est.parametros = parametros; escreveUrl(); mostra(true); scrollTo(0, 0); },
-    muda(parametros, { novaPagina = false } = {}) { Object.assign(est.parametros, parametros); escreveUrl(!novaPagina); pinta(true); },
+    muda(parametros, { novaPagina = false, novaCena = false } = {}) { Object.assign(est.parametros, parametros); escreveUrl(!novaPagina); pinta(true, false, novaCena); },
     pinta: () => pinta(true),
-    redesenha() { cacheConsulta = new Map(); return mostra(false); },
+    redesenha() { cacheConsulta = new Map(); return mostra(false, false); },
   };
 
   function cabecalho() {
     const t = telas[est.tela], ids = [...ORDEM, ...Object.keys(telas)].filter((x, i, l) => telas[x] && l.indexOf(x) === i);
     document.body.dataset.tela = est.tela;
     document.title = `${t.nome}${t.porCliente ? ' · ' + nome(est.cliente) : ''} | Painel`;
-    $('topo').innerHTML = `<span class="logo">Painel</span><nav class="telas" aria-label="Telas">${ids.map(id => `<button type="button" data-ir="${id}"${id === est.tela ? ' aria-current="page"' : ''}>${E(telas[id].nome)}</button>`).join('')}</nav>${t.porCliente ? `<label class="ctl cliente"><span class="vh">Cliente</span><select id="cliente">${clientes.map(c => `<option value="${E(c.tenant)}"${c.tenant === est.cliente ? ' selected' : ''}>${E(nome(c.tenant))}</option>`).join('')}</select></label>` : ''}`;
-    const ativo = $('topo').querySelector('[aria-current]'), faixa = $('topo').querySelector('nav');
-    if (ativo) faixa.scrollLeft = ativo.offsetLeft - faixa.clientWidth / 2 + ativo.clientWidth / 2;
+    const aba = id => `<button type="button" data-ir="${id}" data-nome="${E(telas[id].nome)}"${id === est.tela ? ' aria-current="page"' : ''}>${E(telas[id].nome)}</button>`, antes = $('topo').querySelector('[aria-current]'), de = antes && antes.getBoundingClientRect(), foco = marcaDoFoco($('topo'));
+    $('topo').innerHTML = `<span class="logo">Painel</span><nav class="telas" aria-label="Telas"><div class="gerais">${ids.filter(id => !telas[id].porCliente).map(aba).join('')}</div><div class="ramo"><label class="ctl cliente"><span class="vh">Cliente</span><select id="cliente">${clientes.map(c => `<option value="${E(c.tenant)}"${c.tenant === est.cliente ? ' selected' : ''}>${E(nome(c.tenant))}</option>`).join('') || '<option>Cliente</option>'}</select></label><div class="filhas" role="group" aria-label="Telas do cliente">${ids.filter(id => telas[id].porCliente).map(aba).join('')}</div></div></nav>`;
+    devolveFoco($('topo'), foco);
+    Movimento.desliza($('topo').querySelector('[aria-current]'), de);
   }
-  function marcaDoFoco() {
-    const a = document.activeElement; if (!a || !$('tela').contains(a)) return null;
+  function marcaDoFoco(raiz) {
+    const a = document.activeElement; if (!a || !raiz.contains(a)) return null;
     if (a.id) return '#' + CSS.escape(a.id);
     return Object.entries(a.dataset).map(([k, v]) => `[data-${k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}="${CSS.escape(v)}"]`).join('') || null;
   }
-  function pinta(animar) {
+  function devolveFoco(raiz, foco) { const alvo = foco && raiz.querySelector(foco); if (alvo) alvo.focus({ preventScroll: true }); }
+  function pinta(animar, nova = false, novaCena = nova) {
     if (!atual) return;
     mostraDica(null);
     const t0 = performance.now(), { tela, dados } = atual, raiz = $('tela');
     const aplica = () => {
-      const foco = marcaDoFoco();
+      const foco = marcaDoFoco(raiz);
+      Movimento.comeca(novaCena);
       raiz.innerHTML = telas[tela].desenha(dados, ctx);
       if (telas[tela].depois) telas[tela].depois(raiz, dados, ctx);
-      const alvo = foco && raiz.querySelector(foco); if (alvo) alvo.focus({ preventScroll: true });
+      devolveFoco(raiz, foco);
+      Movimento.monta(raiz);
       void raiz.offsetHeight; window.__ms = performance.now() - t0;
     };
     const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (animar && document.startViewTransition && !parado) document.startViewTransition(aplica).ready.catch(() => {}); else aplica();
+    if (animar && document.startViewTransition && !parado && nova) Movimento.abreEmFlor(aplica);
+    else if (animar && document.startViewTransition && !parado) document.startViewTransition(aplica).ready.catch(() => {}); else aplica();
   }
-  async function mostra(animar) {
+  async function mostra(animar, nova = true) {
     const meu = ++pedido, tela = est.tela, def = telas[tela];
-    cabecalho(); atual = null;
+    cabecalho(); atual = null; Movimento.larga();
     const espera = setTimeout(() => { if (meu === pedido) { $('tela').innerHTML = `<p class="espera" role="status">Buscando os dados de ${E(def.porCliente ? nome(est.cliente) : 'todos os clientes')}…</p>`; atual = null; } }, 180);
     try {
       const dados = def.carrega ? await def.carrega(ctx) : null;
       if (meu !== pedido) return;
-      clearTimeout(espera); atual = { tela, dados }; document.body.classList.remove('sem-login'); pinta(animar); document.body.dataset.pronta = tela;
+      clearTimeout(espera); atual = { tela, dados }; document.body.classList.remove('sem-login'); pinta(animar, nova); document.body.dataset.pronta = tela;
     } catch (e) {
       clearTimeout(espera); if (meu !== pedido || e instanceof AuthError) return;
       atual = null; console.error(e);
@@ -231,7 +236,7 @@
   document.addEventListener('click', ev => { const el = daDica(ev); mostraDica(el && el.isConnected ? el : null); });
   document.addEventListener('scroll', () => { if (!donoDica) return; const a = donoDica.getBoundingClientRect(); mostraDica(a.bottom > 0 && a.top < innerHeight ? donoDica : null); }, { capture: true, passive: true });
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') mostraDica(null); });
-  document.addEventListener('change', ev => { if (ev.target.id === 'cliente') ctx.vai(est.tela, { cliente: ev.target.value }); });
+  document.addEventListener('change', ev => { if (ev.target.id === 'cliente') ctx.vai(telas[est.tela].porCliente ? est.tela : ORDEM.find(id => telas[id].porCliente), { cliente: ev.target.value }); });
   addEventListener('popstate', () => { leUrl(); mostra(false); });
 
   window.Casca = {

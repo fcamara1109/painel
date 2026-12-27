@@ -9,7 +9,7 @@
 .ct-rotas li+li{border-top:1px solid var(--fio)}
 .ct-rotas button{width:100%;align-items:stretch;min-height:84px}
 .ct-rotas button:hover{background:var(--agua1)}.ct-rotas .ct-aqui{background:var(--agua2)}
-.ct-quem{display:grid;align-content:center;gap:2px}.ct-quem b{font:750 23px/1.1 var(--titulo);font-stretch:80%}
+.ct-quem{display:grid;align-content:center;gap:2px}.ct-quem b{font:750 23px/1.1 var(--titulo)}
 .ct-rotas button:hover .ct-quem b{text-decoration:underline;text-underline-offset:5px}
 .ct-mar{position:relative;display:block;margin-right:84px}
 .ct-mar i{position:absolute}
@@ -18,13 +18,14 @@
 .ct-terra{background:var(--areia);border:1.6px solid var(--tinta)}
 .ct-perda{background:repeating-linear-gradient(135deg,var(--mag-risco) 0 3px,var(--mag-claro) 3px 8px);border:1.6px solid var(--tinta);border-left:0}
 .ct-nevoa{background:var(--papel);border-style:dashed}
-.ct-dias{position:absolute;top:calc(50% - 14px);padding-left:10px;white-space:nowrap;font:750 21px/28px var(--titulo);font-stretch:80%;text-shadow:0 0 3px var(--papel),0 0 3px var(--papel),0 0 3px var(--papel)}
+.ct-alem.ct-dias{left:var(--corte)}
+.ct-dias{position:absolute;left:var(--x);top:calc(50% - 14px);padding-left:10px;white-space:nowrap;font:750 21px/28px var(--titulo);text-shadow:0 0 3px var(--papel),0 0 3px var(--papel),0 0 3px var(--papel)}
 .ct-falta{display:grid;align-content:center;gap:1px;padding:12px 0;font-size:16px;line-height:1.35}.ct-falta b{font-weight:650}
 .ct-leve{color:var(--t2)}
 .ct-legenda{border:0;padding:12px 0 0}.ct-legenda i{width:34px;height:16px;flex:none}.ct-legenda .ct-perda{border-left:1.6px solid var(--tinta)}
 .ct-mapa+.ct-legenda+.nota{margin-top:4px}
 #ct-aberto{scroll-margin-top:12px;outline:none}
-#ct-aberto h3{font:700 22px/1.2 var(--titulo);font-stretch:80%;margin:40px 0 10px}
+#ct-aberto h3{font:700 22px/1.2 var(--titulo);margin:40px 0 10px}
 .ct-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-bottom:18px}.ct-acoes p{color:var(--t2)}
 .ct-carta{list-style:none;padding:0;border-top:1.5px solid var(--tinta);max-width:1180px}
 .ct-carta>li{display:grid;grid-template-columns:minmax(0,62ch) minmax(260px,1fr);gap:4px 44px;padding:16px 0}
@@ -41,6 +42,7 @@
 .ct-ouviu dd{display:grid;gap:6px;overflow-wrap:anywhere}.ct-ouviu dd span{color:var(--t2);font-size:15px}
 @media (max-width:1100px) and (min-width:821px){.ct-eixo,.ct-rotas button{grid-template-columns:150px minmax(0,1fr) 220px}}
 @media (max-width:820px){
+.ct-alem-estreito.ct-dias{left:var(--corte)}
 .ct-eixo,.ct-rotas button{grid-template-columns:minmax(0,1fr);padding:0 14px}
 .ct-eixo>span:empty{display:none}.ct-regua,.ct-mar{margin:0 76px 0 0}.ct-regua i:first-child{transform:none}
 .ct-rotas button{padding:12px 14px;gap:6px}

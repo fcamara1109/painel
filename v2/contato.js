@@ -42,10 +42,11 @@
   }
   function rota(c, ctx, aberto) {
     const d = c.pior.days_since || 0, x = pos(d), fala = c.estado === 'unknown' ? 'sem como saber' : dias(d);
+    const cruza = d < LIMITE && (d >= 12 || c.estado === 'unknown') ? ' ct-alem' : d < LIMITE && d > 6 ? ' ct-alem-estreito' : '';
     const terra = `<i class="ct-terra" style="width:${Math.min(x, CORTE)}%"></i>`, perda = d > LIMITE ? `<i class="ct-perda${c.estado === 'unknown' || c.volta ? ' ct-nevoa' : ''}" style="left:${CORTE}%;width:${x - CORTE}%"></i>` : '';
     return `<li><button type="button" data-ct="${E(c.id)}" aria-expanded="${aberto}"${aberto ? ' class="ct-aqui"' : ''}>
       <span class="ct-quem"><b>${E(ctx.nome(c.id))}</b>${selo(c.estado)}</span>
-      <span class="ct-mar" aria-hidden="true">${MARCAS.map(m => `<i class="ct-grade${m === LIMITE ? ' ct-linha' : ''}" style="left:${pos(m)}%"></i>`).join('')}${terra}${perda}<span class="ct-dias" style="left:${x}%">${fala}</span></span>
+      <span class="ct-mar" aria-hidden="true">${MARCAS.map(m => `<i class="ct-grade${m === LIMITE ? ' ct-linha' : ''}" style="left:${pos(m)}%"></i>`).join('')}${terra}${perda}<span class="ct-dias${cruza}" style="--x:${x}%;--corte:${CORTE}%">${fala}</span></span>
       <span class="ct-falta">${falta(c)}</span></button></li>`;
   }
 
@@ -88,7 +89,7 @@
   }
 
   window.Casca.tela('contato', {
-    nome: 'Contato', porCliente: false,
+    nome: 'Engajamento', porCliente: false,
     async carrega(ctx) {
       const [linhas, mensagens] = await Promise.all([ctx.consulta('v2_contact_status', {}), ctx.consulta('v2_contact_message', {})]);
       return monta(linhas, mensagens);

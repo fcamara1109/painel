@@ -141,7 +141,7 @@
   }
   const semNada = '<h1>Nenhum cliente com meta gravada.</h1>';
   const inicio = {
-    nome: 'Início', carrega, depois: liga,
+    nome: 'Resultados', carrega, depois: liga,
     desenha(d, ctx) {
       if (!d.clientes.length) return semNada;
       const l = ordena(d.clientes), figs = plantas(l), mes = l.map(p => doMes(p).month || '').sort().pop();

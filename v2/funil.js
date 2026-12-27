@@ -275,7 +275,7 @@ ${G.desenha(sementes, ETAPAS.map(([, n], i) => v[i] == null ? '' : E(`${n}: ${te
     const el = ev.target.closest('[data-an],[data-desce],[data-sobe],[data-per],[data-modo],[data-aba],[data-grao],[data-limpa]');
     if (!el) { if (aberto.filtros && !ev.target.closest('.filtros')) { aberto.filtros = false; ctx.pinta(); } return; }
     const d = el.dataset;
-    if (d.an) ctx.muda({ an: d.an });
+    if (d.an) ctx.muda({ an: d.an }, { novaCena: true });
     else if (d.desce) { const i = d.desce.indexOf('|'), campo = d.desce.slice(0, i); if (ultimo.no.some(x => x[0] === campo)) return; ctx.muda({ no: [...ultimo.no, [campo, d.desce.slice(i + 1)]] }, { novaPagina: true }); scrollTo(0, 0); }
     else if (d.sobe) { ctx.muda({ no: ultimo.no.slice(0, +d.sobe) }, { novaPagina: true }); scrollTo(0, 0); }
     else if (d.per) { ctx.muda({ per: d.per }); scrollTo(0, 0); }
