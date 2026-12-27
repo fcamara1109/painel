@@ -141,6 +141,7 @@
     for (const [k, v] of Object.entries(est.parametros)) if (v != null && v !== '') p.set(k, Array.isArray(v) || typeof v === 'object' ? JSON.stringify(v) : v);
     history[troca ? 'replaceState' : 'pushState'](null, '', '#' + p);
   }
+  function clienteValido() { if (clientes.length && !clientes.some(c => c.tenant === est.cliente)) est.cliente = clientes[0].tenant; }
   function leUrl() {
     const p = new URLSearchParams(location.hash.slice(1)); est.parametros = {};
     for (const [k, v] of p) {
@@ -148,6 +149,7 @@
       else { try { est.parametros[k] = /^[[{]/.test(v) ? JSON.parse(v) : v; } catch (e) { est.parametros[k] = v; } }
     }
     if (!telas[est.tela]) est.tela = ORDEM.find(t => telas[t]) || Object.keys(telas)[0];
+    clienteValido();
   }
   const ctx = {
     get cliente() { return est.cliente; }, get parametros() { return est.parametros; }, get clientes() { return clientes; },
@@ -173,6 +175,7 @@
   }
   function pinta(animar) {
     if (!atual) return;
+    mostraDica(null);
     const t0 = performance.now(), { tela, dados } = atual, raiz = $('tela');
     const aplica = () => {
       const foco = marcaDoFoco();
@@ -186,7 +189,7 @@
   }
   async function mostra(animar) {
     const meu = ++pedido, tela = est.tela, def = telas[tela];
-    cabecalho();
+    cabecalho(); atual = null;
     const espera = setTimeout(() => { if (meu === pedido) { $('tela').innerHTML = `<p class="espera" role="status">Buscando os dados de ${E(def.porCliente ? nome(est.cliente) : 'todos os clientes')}…</p>`; atual = null; } }, 180);
     try {
       const dados = def.carrega ? await def.carrega(ctx) : null;
@@ -202,6 +205,7 @@
     if (!clientes.length) {
       try { clientes = (await consulta('v2_tenants', {})).filter(c => !(window.TENANTS_FORA_DO_PAINEL || []).includes(c.tenant)); } catch (e) { if (!(e instanceof AuthError)) { $('tela').innerHTML = `<section class="entrada" role="alert"><h1>Os dados não chegaram.</h1><p class="sub">${E(e.message)}</p><button type="button" class="acao" data-de-novo>Buscar de novo</button></section>`; } return; }
     }
+    clienteValido();
     mostra(false);
   }
 
@@ -213,13 +217,29 @@
     else if (d.copia) navigator.clipboard.writeText($(d.copia).innerText).then(() => { el.textContent = 'Copiada'; }, () => { el.textContent = 'Não copiou. Selecione o texto.'; });
     else ctx.vai(d.ir, { cliente: d.cliente });
   });
+  let donoDica = null;
+  function mostraDica(el) {
+    const d = $('dica'); donoDica = el; d.hidden = !el; if (!el) return;
+    d.textContent = el.dataset.dica;
+    const a = el.getBoundingClientRect(), b = d.getBoundingClientRect(), x = Math.max(12, Math.min(a.left + a.width / 2 - b.width / 2, innerWidth - b.width - 12)), cima = a.top - b.height - 8;
+    d.style.transform = `translate(${x}px,${Math.max(8, Math.min(cima > 8 ? cima : a.bottom + 8, innerHeight - b.height - 8))}px)`;
+  }
+  const daDica = ev => ev.target.closest && ev.target.closest('[data-dica]');
+  document.addEventListener('pointerover', ev => { if (ev.pointerType === 'mouse') mostraDica(daDica(ev)); });
+  document.addEventListener('focusin', ev => mostraDica(ev.target.matches(':focus-visible') ? daDica(ev) : null));
+  document.addEventListener('focusout', () => mostraDica(null));
+  document.addEventListener('click', ev => { const el = daDica(ev); mostraDica(el && el.isConnected ? el : null); });
+  document.addEventListener('scroll', () => { if (!donoDica) return; const a = donoDica.getBoundingClientRect(); mostraDica(a.bottom > 0 && a.top < innerHeight ? donoDica : null); }, { capture: true, passive: true });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') mostraDica(null); });
   document.addEventListener('change', ev => { if (ev.target.id === 'cliente') ctx.vai(est.tela, { cliente: ev.target.value }); });
   addEventListener('popstate', () => { leUrl(); mostra(false); });
 
   window.Casca = {
     tela(id, def) { telas[id] = def; },
     ctx, nome, E,
+    info: txt => txt ? `<button type="button" class="info" data-dica="${E(txt)}" aria-label="${E(txt)}"></button>` : '',
     inicia() {
+      document.body.insertAdjacentHTML('beforeend', '<div id="dica" role="tooltip" hidden></div>');
       leUrl(); if (!location.hash) escreveUrl(true);
       cabecalho();
       if (FIXTURE) { comeca(); return; }

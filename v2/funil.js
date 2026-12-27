@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const N = window.Nucleo, M = window.Mapa, E = window.Casca.E, C = N.CANAIS;
+  const N = window.Nucleo, M = window.Mapa, G = window.Girassol, E = window.Casca.E, info = window.Casca.info, C = N.CANAIS;
   const nf = c => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c }), F0 = nf(0), F1 = nf(1), F2 = nf(2);
   const VAZIO = '<span class="nada" title="Não se aplica">·</span>';
   const n0 = v => v == null ? VAZIO : F0.format(v), rs = v => v == null ? VAZIO : 'R$ ' + F0.format(v), rs2 = v => v == null ? VAZIO : 'R$ ' + F2.format(v), x2 = v => v == null ? VAZIO : F2.format(v), pct = v => v == null ? VAZIO : F0.format(v * 100) + '%';
@@ -11,27 +11,27 @@
   const diaCheio = n => dia(n) + '/' + N.iso(n).slice(0, 4);
   const SELO = { melhorou: ['Melhorou', 'M2 11 8 5l6 6'], piorou: ['Piorou', 'M2 5l6 6 6-6'], igual: ['Sem mudança clara', 'M2 8h12'], cedo: ['Cedo para dizer', 'M8 2a6 6 0 1 0 .01 0'] };
   const selo = s => `<span class="selo s-${s}"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6"${s === 'cedo' ? ' stroke-dasharray="2.4 2.4"' : ''} aria-hidden="true"><path d="${SELO[s][1]}"/></svg>${SELO[s][0]}</span>`;
+  const marca = (s, dica) => `<span class="sinal s-${s}" role="img" aria-label="${E(dica)}"${dica ? ` data-dica="${E(dica)}" tabindex="0"` : ''}><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6"${s === 'cedo' ? ' stroke-dasharray="2.4 2.4"' : ''} aria-hidden="true"><path d="${SELO[s][1]}"/></svg></span>`;
   const honorario = (r, f) => r.semHonorario ? '<span class="leve">não informado</span>' : f(r.fee);
   const novos = r => r.semHonorario ? '<span class="leve">não informado</span>' : n0(r.novos);
-  const fato = (x, a) => x.agora.semHonorario ? '<strong>Honorário não informado</strong>' : `<strong>${a.fmt(a.valor(x))}</strong> ${a.coisa(a.valor(x))}`;
   const AN = {
-    aquisicao: { nome: 'Quanto custa trazer', valor: r => r.agora.novos, fmt: n0, coisa: n => Math.round(n) === 1 ? 'paciente novo' : 'pacientes novos', cmp: v => sinal(v, n => F0.format(n)), taxa: 'cac', taxaFmt: rs, taxaTxt: 'por paciente novo', saldo: 'Pacientes a mais ou a menos' },
-    rentabilidade: { nome: 'Quanto devolve', valor: r => r.agora.fee, fmt: rs, coisa: () => 'de honorário', cmp: v => sinal(v, n => 'R$ ' + F0.format(n)), taxa: 'roas', taxaFmt: v => v == null ? VAZIO : 'R$ ' + F2.format(v), taxaTxt: 'para cada R$ 1 gasto', saldo: 'Honorário a mais ou a menos' },
+    aquisicao: { nome: 'Aquisição', valor: r => r.agora.novos, fmt: n0, cmp: v => sinal(v, n => F0.format(n)), taxa: 'cac', taxaFmt: rs, taxaNome: 'CAC', saldo: 'Pacientes a mais ou a menos' },
+    rentabilidade: { nome: 'Rentabilidade', valor: r => r.agora.fee, fmt: rs, cmp: v => sinal(v, n => 'R$ ' + F0.format(n)), taxa: 'roas', taxaFmt: x2, taxaNome: 'ROAS', saldo: 'Honorário a mais ou a menos' },
   };
   const NIVEL = { ch: ['Origem', 'origem'], ca: ['Campanha', 'campanha'], ag: ['Grupo de anúncios', 'grupo'], kw: ['Palavra-chave', 'palavra'], pr: ['Procedimento', 'procedimento'], lo: ['Local', 'local'], mo: ['Pagamento', 'pagamento'] };
   const FILTROS = { ch: 'Origem', pr: 'Procedimento', lo: 'Local', mo: 'Pagamento', tp: 'Tipo de evento', atr: 'Atribuição', ca: 'Campanha', ag: 'Grupo de anúncios' };
   const PARAM_SQL = { ch: 'channels', pr: 'procedure', lo: 'location', mo: 'modality', tp: 'event_type', atr: 'attribution', ca: 'campaign', ag: 'ad_group' };
   const EVENTO = { lead_collect: 'Contato pelo site', first_message: 'Primeira mensagem', scheduled: 'Agendamento', attended: 'Atendimento', upsell: 'Upsell', referral: 'Encaminhamento' };
-  const INICIAL = { fred: 'rentabilidade' };
-  const aberto = { filtros: false, detalhe: false, completed: false, marked: false };
-  const ui = { grao: 'month', aba: 'custo' };
+  const aberto = { filtros: false, detalhe: false, passagens: false, completed: false, marked: false };
+  const ui = { grao: 'month', aba: 'custo', modo: 'volumes' };
   const listas = {};
   const base = {};
 
   const artigo = v => v === 'doctoralia' ? 'A' : 'O';
   const nomeV = (campo, v) => campo === 'ch' ? C[v] || v : campo === 'tp' ? EVENTO[v] || v : v;
   const curto = s => E(s).replace(/([_/|])/g, '$1<wbr>');
-  const mesParcial = (q, j) => j.de > N.num(q + '-01') ? `, desde ${N.iso(j.de).slice(8, 10)}` : j.ate < N.num(N.somaMes(q, 1) + '-01') - 1 ? `, até ${N.iso(j.ate).slice(8, 10)}` : '';
+  const diaMes = n => N.iso(n).slice(5).split('-').reverse().join('/');
+  const mesParcial = (q, j) => j.de > N.num(q + '-01') ? `desde ${diaMes(j.de)}` : j.ate < N.num(N.somaMes(q, 1) + '-01') - 1 ? `até ${diaMes(j.ate)}` : '';
   const fimDoMes = (m, hoje) => Math.min(N.num(N.somaMes(m, 1) + '-01') - 1, hoje);
   function periodos(b) {
     const h = b.hoje, m = N.mesDe(h), ini = k => N.num(N.somaMes(m, k) + '-01');
@@ -40,10 +40,11 @@
     return l;
   }
 
+  function inicial(ctx) { const c = ctx.clientes.find(x => x.tenant === ctx.cliente); return c && AN[c.initial_analysis] ? c.initial_analysis : 'aquisicao'; }
   function modelo(dados, ctx) {
     const p = ctx.parametros, chave = ctx.cliente + (p.base === 'lead' ? 'L' : 'E');
     if (!base[chave] || base[chave].de !== dados) base[chave] = { de: dados, b: N.preparar(dados, ctx.hoje, p.base === 'lead' ? 'lead' : 'event') };
-    const b = base[chave].b, per = periodos(b), an = AN[p.an] ? p.an : INICIAL[ctx.cliente] || 'aquisicao';
+    const b = base[chave].b, per = periodos(b), an = AN[p.an] ? p.an : inicial(ctx);
     let sel = per.find(x => x[0] === p.per) || per[0];
     if (p.per === 'livre' && p.de && p.ate) sel = ['livre', `${diaCheio(N.num(p.de))} a ${diaCheio(N.num(p.ate))}`, N.num(p.de), Math.min(N.num(p.ate), b.hoje)];
     const filtro = p.f || {}, no = N.caminhoQueCabe(p.no || [], filtro), j = N.janela(b, sel[2], sel[3]), a = AN[an];
@@ -70,32 +71,10 @@
     return m;
   }
 
-  function reguaDe(m) {
-    if (!m.no.length) return null;
-    const valor = N.taxaConfiavel(m.origem.antes, m.a.taxa);
-    if (m.origem.esperado == null || valor == null) return null;
-    const v = m.no[0][1];
-    return { valor, nome: `${artigo(v)} ${E(C[v] || v)} inteiro, antes,`.replace('A Doctoralia inteiro', 'A Doctoralia inteira') };
-  }
-  const verbo = x => x.selo === 'piorou' ? '<span class="s-piorou">piorou</span>' : '<span class="s-melhorou">melhorou</span>';
-  function titulo(m) {
-    if (!m.no.length) {
-      const g = s => m.origens.filter(x => x.selo === s), frase = x => `${artigo(x.valor)} ${E(C[x.valor] || x.valor)} ${verbo(x)}.`;
-      const fala = [...g('piorou'), ...g('melhorou')].map(frase), calmo = [];
-      const junta = l => l.map(x => `${artigo(x.valor)} ${E(C[x.valor] || x.valor)}`.replace(/^O /, 'o ').replace(/^A /, 'a ')).join(', ').replace(/, ([^,]*)$/, ' e $1');
-      if (g('igual').length) calmo.push(`Sem mudança clara: ${junta(g('igual'))}.`);
-      if (g('cedo').length) calmo.push(`Cedo para dizer: ${junta(g('cedo'))}.`);
-      if (!fala.length && !calmo.length) return 'Nenhum paciente neste recorte.';
-      return fala.join(' ') + (calmo.length ? ` <span class="calmo">${calmo.join(' ')}</span>` : '');
-    }
-    const [campo, v] = m.no[m.no.length - 1], quem = campo === 'ch' ? `${artigo(v)} ${E(C[v] || v)}` : `“${curto(v)}”`, s = m.foco.selo;
-    const eu = s === 'piorou' || s === 'melhorou' ? `${quem} ${verbo(m.foco)}.` : `<span class="calmo">${quem}: ${SELO[s][0].toLowerCase()}.</span>`;
-    const desce = m.foco.delta == null ? null : m.foco.delta < 0, cand = m.partes.filter(x => x.pesa && (desce ? x.pesa < 0 : x.pesa > 0)).sort((p, q) => Math.abs(q.pesa) - Math.abs(p.pesa))[0];
-    return eu + (cand && desce != null && m.partes.length > 1 ? ` <span class="calmo">Quem mais puxou para ${desce ? 'baixo' : 'cima'}: ${curto(nomeV(m.campo, cand.valor))}.</span>` : '');
-  }
+  const texto = html => html.replace(/<[^>]*>/g, '');
   function comparacao(m) {
-    const { j } = m; if (!j.temHist) return `De ${diaCheio(j.de)} a ${diaCheio(j.ate)}. Não há história antes disso para comparar.`;
-    return `De ${diaCheio(j.de)} a ${diaCheio(j.ate)}, contra o ritmo de ${diaCheio(j.hDe)} a ${diaCheio(j.hAte)}. Origem com gasto se compara por real gasto; sem gasto, por dia.`;
+    const { j } = m; if (!j.temHist) return `De ${diaCheio(j.de)} a ${diaCheio(j.ate)}, sem história antes para comparar`;
+    return `De ${diaCheio(j.de)} a ${diaCheio(j.ate)}, contra o ritmo de ${diaCheio(j.hDe)} a ${diaCheio(j.hAte)}`;
   }
   function porque(x, a) {
     if (x.selo === 'melhorou' || x.selo === 'piorou') return `${Math.min(99, Math.floor(x.certeza * 100))}% de chance de não ser acaso`;
@@ -110,76 +89,109 @@
     if (x.esperado == null || x.porque === 'sem_historico' || (x.antes && !x.antes.novos && !x.esperado)) return '';
     return `No ritmo antigo seriam ${a.fmt(x.esperado)}`;
   }
-  function taxas(x, a, regua) {
-    const v = x.agora[a.taxa], o = regua ? regua.valor : N.taxaConfiavel(x.antes, a.taxa);
-    if (x.agora.spend && x.agora.gastoInteiro) return 'O gasto não se separa neste recorte';
-    if (!x.agora.spend) return a.taxa === 'cac' ? 'Sem gasto de anúncio' : 'Sem gasto para comparar';
-    if (x.agora.honorarioFalho) return `${rs(x.agora.spend)} gastos`;
-    if (v == null) return `${rs(x.agora.spend)} gastos, nenhum ${a.taxa === 'cac' ? 'paciente novo' : 'honorário'}`;
-    return `<strong>${a.taxaFmt(v)}</strong> ${a.taxaTxt}${o != null ? regua ? `. ${regua.nome} fazia por ${a.taxaFmt(o)}`.replace('fazia por', a.taxa === 'cac' ? 'fazia por' : 'devolvia') : `, antes ${a.taxaFmt(o)}` : ''}`;
+  function porqueDaTaxa(r, a) {
+    if (r.gastoInteiro && r.spend) return 'O gasto não se separa';
+    if (!r.spend) return 'Sem gasto';
+    if (r.honorarioFalho) return 'Não informado';
+    return a.taxa === 'cac' ? 'Sem pagante' : 'Sem honorário';
+  }
+  const taxa = (r, a) => { const q = N.semGastoAlheio(r); return q[a.taxa] == null || r.honorarioFalho ? null : a.taxaFmt(q[a.taxa]); };
+  function dicaDe(x, a, m) {
+    const e = x.agora, falta = e.semValor && !e.semHonorario ? `${plural(e.semValor, 'atendimento sem honorário informado fica', 'atendimentos sem honorário informado ficam')} fora da soma` : '';
+    return texto([SELO[x.selo][0], porque(x, a), esperado(x, a), x.desde ? `${x.selo === 'piorou' ? 'Caiu' : 'Subiu'} a partir de ${mesN(x.desde)}` : '', m ? comparacao(m) : '', falta].filter(Boolean).join('. ') + '.');
+  }
+
+  const taxaTotal = v => v > 0 && v < .1 ? `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(v * 100)}%` : pct(v);
+  const CUSTO = { leads: r => r.spend && r.leads ? r.spend / r.leads : null, marked: r => r.spend && r.marked ? r.spend / r.marked : null, scheduled: r => r.spend && r.scheduled ? r.spend / r.scheduled : null, completed: r => r.cpr, novos: r => r.cac };
+  const ETAPAS = [['leads', 'Contatos', 'contato'], ['scheduled', 'Agendados', 'agendado'], ['completed', 'Atendidos', 'atendido'], ['novos', 'Pacientes novos', 'paciente novo']];
+  const volume = (r, k) => k === 'novos' && r.semHonorario ? null : r[k];
+  const parteDosContatos = (r, k) => { const v = volume(r, k); return r.leads && v != null ? v / r.leads : null; };
+  const MODO = {
+    volumes: ['Volume', volume, n0, (n) => `${n} no período`],
+    conversoes: ['Conversão', parteDosContatos, taxaTotal, (n) => `${n}: parte de todos os contatos do período`],
+    custo: ['Custo', (r, k) => CUSTO[k](r), rs, (n, um) => `Gasto do período dividido por ${um === 'contato' ? 'contatos' : um === 'paciente novo' ? 'pacientes novos' : um + 's'}`],
+  };
+  const UNIDADE = { volumes: e => e === 1 ? 'Cada semente é uma pessoa' : `Cada semente são ${F0.format(e)} pessoas`, conversoes: () => 'Cada semente é 1 em cada 100 contatos', custo: e => `Cada semente é R$ ${F0.format(e)}` };
+  const doGirassol = m => { const r = N.semGastoAlheio(m.foco.agora), v = ETAPAS.map(([k]) => MODO[ui.modo][1](r, k)); return { v, sementes: v.map(x => x == null ? 0 : ui.modo === 'conversoes' ? x * 100 : x) }; };
+  function escolha(nome, itens, atual, attr) { return `<div class="escolha" role="group" aria-label="${nome}">${itens.map(([k, t]) => `<button type="button" data-${attr}="${k}" aria-pressed="${k === atual}">${t}</button>`).join('')}</div>`; }
+  const grande = (rotulo, valor, falta, extra = '', dica = '') => `<div class="grande"><span class="rotulo">${rotulo}${info(dica)}</span><p>${valor == null ? `<span class="falta">${falta}</span>` : `<strong>${valor}</strong>`}${extra}</p></div>`;
+
+  function aquisicao(m) {
+    const r = m.foco.agora, a = m.a, [, , fmt, dica] = MODO[ui.modo], { v, sementes } = doGirassol(m), esc = G.plano(sementes).escala, total = parteDosContatos(r, 'novos');
+    return `<section class="abre"><div class="numeros">
+<div class="cac">${grande('CAC', taxa(r, a), porqueDaTaxa(r, a), marca(m.foco.selo, dicaDe(m.foco, a, m)))}</div>
+<div class="total">${grande('Conversão total', total == null ? null : taxaTotal(total), r.leads ? 'Não informado' : 'Sem contato', '', 'Pacientes novos divididos pelos contatos do mesmo período.')}</div>
+<div class="funil">${escolha('Ver o funil por', Object.entries(MODO).map(([k, x]) => [k, x[0]]), ui.modo, 'modo')}
+<ol class="quatro">${ETAPAS.map(([k, n, um], i) => `<li class="et-${i}" tabindex="0" data-etapa="${i}" data-dica="${E(dica(n, um))}."><svg viewBox="-13 -13 26 26" aria-hidden="true">${G.forma(i, 10.5)}</svg><span>${n}</span><b>${v[i] == null ? VAZIO : fmt(v[i])}</b></li>`).join('')}</ol></div></div>
+${G.desenha(sementes, ETAPAS.map(([, n], i) => v[i] == null ? '' : E(`${n}: ${texto(fmt(v[i]))}. ${UNIDADE[ui.modo](esc)}.`)))}</section>`;
+  }
+
+  const MARCO = [['pagante', '1º pagante', 'O primeiro paciente que pagou'], ['dois', '2 pagantes', 'Dois ou mais pacientes pagantes'], ['pequeno', 'Case pequeno', 'Honorário acima de R$ 4 mil com ROAS acima de 4 por 2 meses seguidos, em meses fechados'], ['grande', 'Case grande', 'Honorário de R$ 8 mil com ROAS 5 em um mês fechado']];
+  function rentabilidade(m) {
+    const r = m.foco.agora, a = m.a, q = m.marcos;
+    const figs = M.arquipelago(MARCO.map(([k], i) => ({ agora: i + 1, antes: 0, s: q[k] ? 'meta' : 'espera', petalas: q[k] ? 3 + i * 2 : 0 })), { w: 150, h: 150 });
+    return `<section class="dois">${grande('Honorário', r.semHonorario ? null : rs(r.fee), 'Não informado', marca(m.foco.selo, dicaDe(m.foco, a, m)))}${grande('ROAS', taxa(r, a), porqueDaTaxa(r, a), '', 'Honorário dividido pelo gasto em anúncio do mesmo período.')}</section>
+<section><h2>Marcos</h2><ol class="marcos">${MARCO.map(([k, n, d], i) => `<li tabindex="0" class="${q[k] ? 'foi' : 'falta'}" data-dica="${d}. Conta toda a história do cliente, sem filtro.">${figs[i]}<b>${n}</b><span>${q[k] ? `${mesN(q[k])} de ${q[k].slice(0, 4)}` : 'ainda não'}</span></li>`).join('')}</ol></section>`;
   }
 
   function mapa(m) {
     const a = m.a, pesaram = m.partes.filter(x => a.valor(x) || x.esperado), itens = m.campo === 'ch' ? m.partes : (pesaram.length ? pesaram : m.partes).slice().sort((p, q) => Math.abs(q.pesa) - Math.abs(p.pesa) || q.agora.spend - p.agora.spend).slice(0, 4);
-    if (!itens.length) return m.limite ? '' : '<p class="sub">Nenhum paciente nem gasto neste recorte. Troque o período ou limpe os filtros.</p>';
-    const figs = M.arquipelago(itens.map(x => ({ id: m.cliente + x.campo + x.valor, agora: a.valor(x), antes: x.esperado || 0, s: x.selo, num: x.agora.semHonorario ? '?' : a.fmt(a.valor(x)) })), { min: m.an === 'aquisicao' ? 12 : 3000 });
-    const cel = (x, i) => `<li><button type="button" class="lugar" data-desce="${E(x.campo)}|${E(x.valor)}">${figs[i]}<span class="placa"><b>${curto(nomeV(x.campo, x.valor))}</b>${selo(x.selo)}<span class="fato">${fato(x, a)}</span><span class="fato leve">${esperado(x, a) || porque(x, a)}</span><span class="fato">${taxas(x, a, reguaDe(m))}</span>${x.desde ? `<span class="fato leve">${x.selo === 'piorou' ? 'Caiu' : 'Subiu'} a partir de ${mesN(x.desde)}</span>` : ''}</span></button></li>`;
-    const grandeza = m.an === 'aquisicao' ? 'pacientes novos' : 'honorário';
-    return M.moldura(`<ul class="lugares q${itens.length}">${itens.map(cel).join('')}</ul>${M.legenda([['terra', `Tamanho da ilha: ${grandeza} no período`], ['esperado', 'O que o ritmo antigo traria'], ['ganha', 'Ganho'], ['perdida', 'Perda']])}`) + (m.campo !== 'ch' && m.partes.length > itens.length ? `<p class="nota">No mapa, ${itens.length === 1 ? 'a parte que mais pesou' : `as ${itens.length} partes que mais pesaram`}. A tabela tem todas.</p>` : '');
+    if (!itens.length) return m.limite ? '' : '<p class="sub">Nenhum paciente nem gasto neste recorte.</p>';
+    const rent = m.an === 'rentabilidade', figs = M.arquipelago(itens.map(x => ({ agora: a.valor(x), antes: x.esperado || 0, s: x.selo, num: x.agora.semHonorario ? '?' : a.fmt(a.valor(x)), petalas: rent ? N.semGastoAlheio(x.agora).roas || 0 : undefined })), { min: rent ? 1000 : 3 });
+    const cel = (x, i) => `<li><button type="button" class="lugar" data-desce="${E(x.campo)}|${E(x.valor)}" data-dica="${E(dicaDe(x, a))}">${figs[i]}<span class="placa"><b>${curto(nomeV(x.campo, x.valor))}</b><span class="taxa">${a.taxaNome} <strong>${taxa(x.agora, a) || VAZIO}</strong> ${marca(x.selo, '')}</span></span></button></li>`;
+    const chave = info(`Altura: ${rent ? 'honorário' : 'pacientes novos'}.${rent ? ' Pétalas: ROAS.' : ''} Linha pontilhada: o que o ritmo antigo traria. Verde escuro melhorou, vermelho piorou.${m.campo === 'ch' ? '' : ' Até quatro partes; a tabela tem todas.'} Origem com gasto se compara por real gasto; sem gasto, por dia.${m.campo === 'ch' ? '' : N.divideGasto(m.campo) ? ' O ritmo é o da origem inteira.' : ' O ritmo é o que cada parte tinha antes.'}`);
+    return `<section><h2>${rent ? 'Honorário e ROAS' : 'Pacientes novos e CAC'} ${m.campo === 'ch' ? 'por origem' : { ca: 'por campanha', ag: 'por grupo', kw: 'por palavra', pr: 'por procedimento', mo: 'por pagamento' }[m.campo]}${chave}</h2><ul class="lugares q${itens.length}">${itens.map(cel).join('')}</ul></section>`;
   }
-
   function meses(m) {
     const a = m.a, b = m.b, lista = [];
     for (let q = N.mesDe(b.ini); q <= N.mesDe(b.hoje); q = N.somaMes(q, 1)) lista.push(q);
     const vis = lista.slice(-12), itens = vis.map(q => { const j = N.janela(b, Math.max(b.ini, N.num(q + '-01')), fimDoMes(q, b.hoje)); return Object.assign({ q, parte: mesParcial(q, j), no: j.de >= m.j.de && j.ate <= m.j.ate }, N.julgar(b, j, m.f, m.an)); });
     if (itens.length < 2) return '';
-    const maior = Math.max(...itens.map(x => Math.max(a.valor(x), x.esperado || 0)), 1), H = 150, W = 100;
-    const barra = x => {
-      const v = a.valor(x), h = v / maior * H, e = x.esperado == null || x.porque === 'sem_historico' ? null : x.esperado / maior * H, y = H + 26 - h, ye = e == null ? 0 : H + 26 - e;
-      const s = x.selo, cheio = s === 'melhorou' && e != null ? e : h;
-      return `<svg viewBox="0 14 ${W} ${H + 14}" aria-hidden="true" class="i-${s}">${s === 'piorou' ? `<rect class="perdida" x="18" width="64" y="${ye}" height="${Math.max(0, y - ye)}"/>` : ''}<rect class="terra" x="18" width="64" y="${H + 26 - cheio}" height="${Math.max(0, cheio)}"/>${s === 'melhorou' ? `<rect class="ganha" x="18" width="64" y="${y}" height="${Math.max(0, h - cheio)}"/>` : ''}${e != null ? `<path class="litoral" d="M10 ${ye}H90"/>` : ''}<path class="chao" d="M4 ${H + 26}H96"/></svg>`;
-    };
-    return `<section><h2>Quando virou</h2><p class="sub">${m.an === 'aquisicao' ? 'Pacientes novos' : 'Honorário em reais'} por mês, ${m.no.length ? 'só neste recorte' : 'todas as origens juntas'}.${itens.some(x => x.esperado != null && x.porque !== 'sem_historico') ? ' A linha tracejada é o que o ritmo dos meses anteriores traria. Um mês sozinho tem poucos pacientes: pode ficar sem mudança clara mesmo quando o período todo mudou.' : ''}</p><ol class="meses">${itens.map(x => `<li${x.no ? ' class="dentro"' : ''}><button type="button" data-per="${x.q}">${barra(x)}<b>${x.parte ? mesN(x.q).slice(0, 3) + x.parte : mesN(x.q)}</b><strong>${m.an === 'aquisicao' ? novos(x.agora) : honorario(x.agora, rs)}</strong>${selo(x.selo)}<span>${taxaCurta(x, a)}</span></button></li>`).join('')}</ol></section>`;
+    const rent = m.an === 'rentabilidade', figs = M.arquipelago(itens.map(x => ({ agora: a.valor(x), antes: x.porque === 'sem_historico' ? 0 : x.esperado || 0, s: x.selo, petalas: rent ? x.agora.roas || 0 : undefined })), { w: 150, h: 190 });
+    return `<section><h2>Por mês</h2><ol class="meses">${itens.map((x, i) => `<li${x.no ? ' class="dentro"' : ''}><button type="button" data-per="${x.q}" data-dica="${E(dicaDe(x, a))}">${figs[i]}<b>${x.parte || mesN(x.q)} ${marca(x.selo, '')}</b><strong>${rent ? honorario(x.agora, rs) : novos(x.agora)}</strong><span>${a.taxaNome} ${taxa(x.agora, a) || VAZIO}</span></button></li>`).join('')}</ol></section>`;
   }
-  const taxaCurta = (x, a) => !x.agora.spend ? 'sem custo a dividir' : x.agora.gastoInteiro ? 'gasto não se separa' : N.taxaConfiavel(x.agora, a.taxa) == null ? `${rs(x.agora.spend)} gastos` : a.taxa === 'cac' ? `${rs(x.agora.cac)} cada` : `R$ 1 vira ${rs2(x.agora.roas)}`;
 
   const PASSO = { spend: ['Contatos por R$ 100', v => F1.format(v * 100)], leads: ['Contatos que agendam', pct], scheduled: ['Agendados pela primeira vez que pagam a consulta', pct] };
   function passagens(m) {
     const l = N.passagens(m.b, m.j, m.f).filter(p => p.agora != null || p.falta); if (!l.length) return '';
     const calma = m.foco.selo === 'cedo';
     const st = p => calma ? 'cedo' : N.seloDaEtapa(p);
-    const piores = l.filter(p => st(p) === 'piorou').map(p => PASSO[p.de][0]).map(s => s[0].toLowerCase() + s.slice(1));
-    return `<section><h2>Em que etapa mudou</h2><p class="sub">${piores.length ? `${piores.length > 1 ? 'Pioraram' : 'Piorou'}: ${piores.join(', ').replace(/, ([^,]*)$/, ' e $1')}.` : calma ? 'Com este volume ainda não dá para apontar uma etapa.' : 'Nenhuma etapa piorou além do acaso.'}</p><ol class="etapas">${l.map(p => `<li><span>${PASSO[p.de][0]}</span><b>${p.falta ? 'não informado' : PASSO[p.de][1](p.agora)}</b><span class="leve">${p.antes == null ? 'sem história antes' : 'antes ' + PASSO[p.de][1](p.antes)}</span>${selo(st(p))}</li>`).join('')}</ol><p class="nota">As etapas de contato até o pagamento acompanham as mesmas pessoas por ${N.PRAZO} dias. Quem entrou há menos tempo que isso ainda não conta.</p></section>`;
+    return `<details data-bloco="passagens"${aberto.passagens ? ' open' : ''}><summary>As mesmas pessoas em ${N.PRAZO} dias</summary>${aberto.passagens ? `<p class="sub">Prazo completo${info(`Quem entrou há menos de ${N.PRAZO} dias ainda não conta.`)}</p><ol class="etapas">${l.map(p => `<li data-dica="${p.antes == null ? 'Sem história antes' : 'Antes: ' + texto(PASSO[p.de][1](p.antes))}. ${SELO[st(p)][0]}." tabindex="0"><span>${PASSO[p.de][0]}</span><b>${p.falta ? 'não informado' : PASSO[p.de][1](p.agora)} ${marca(st(p), '')}</b></li>`).join('')}</ol>` : ''}</details>`;
   }
 
   function devolve(m) {
     if (m.an !== 'rentabilidade') return '';
     const r = m.foco.agora, p = [['novo', 'Primeira visita'], ['upsell', 'Exame ou cirurgia depois'], ['recorrente', 'Novas consultas']], tot = r.fee || 1;
-    const comp = r.fee ? `<div class="faixas" aria-hidden="true">${p.map(([k]) => `<i class="fx-${k}" style="width:${(r[k] / tot * 100).toFixed(2)}%"></i>`).join('')}</div><ul class="partes">${p.map(([k, t]) => `<li><i class="fx-${k}"></i><span>${t}</span><b>${rs(r[k])}</b><span class="leve">${pct(r[k] / tot)}</span></li>`).join('')}</ul>` : r.semHonorario ? '' : '<p class="sub">Nenhum honorário no período.</p>';
+    const comp = r.fee ? `<div class="faixas" aria-hidden="true">${p.map(([k]) => `<i class="fx-${k}" style="width:${(r[k] / tot * 100).toFixed(2)}%"></i>`).join('')}</div><ul class="partes">${p.map(([k, t]) => `<li><i class="fx-${k}"></i><span>${t}</span><b>${rs(r[k])}</b><span class="leve">${pct(r[k] / tot)}</span></li>`).join('')}</ul>` : '';
     const s = N.safra(m.b, m.f), cac = N.taxaConfiavel(N.soma(m.b, m.b.ini, m.b.hoje, m.f), 'cac');
-    let curva = '<p class="sub">São precisos ao menos 10 pacientes com dois meses de história para desenhar esta conta.</p>';
+    let curva = '';
     if (s.length > 1) {
       const W = 640, H = 250, L = 8, B = 34, max = Math.max(...s.map(x => x.valor), cac || 0) * 1.25, px = i => L + 40 + i * (W - L - 110) / (s.length - 1), py = v => H - B - v / max * (H - B - 16);
       const fim = s[s.length - 1];
-      curva = `<svg class="curva" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cada paciente trouxe ${F0.format(s[0].valor)} reais no primeiro mês e ${F0.format(fim.valor)} reais até o mês ${fim.mes + 1}."><path class="chao" d="M0 ${H - B}H${W}"/>${cac ? `<path class="litoral" d="M0 ${py(cac)}H${W}"/><text x="${W}" y="${py(cac) + 28}" text-anchor="end">custou trazer: R$ ${F0.format(cac)}</text>` : ''}<path class="traco" d="M${s.map((x, i) => px(i).toFixed(1) + ' ' + py(x.valor).toFixed(1)).join('L')}"/>${s.map((x, i) => `<circle cx="${px(i)}" cy="${py(x.valor)}" r="5"><title>Mês ${x.mes + 1}: R$ ${F0.format(x.valor)}, ${x.n} pacientes</title></circle><text x="${px(i)}" y="${H - 10}" text-anchor="middle">${i ? x.mes + 1 : 'mês 1'}</text>`).join('')}<text class="forte" x="0" y="${py(s[0].valor) - 22}">R$ ${F0.format(s[0].valor)}</text><text class="forte" x="${px(s.length - 1)}" y="${py(fim.valor) - 22}" text-anchor="middle">R$ ${F0.format(fim.valor)}</text></svg><p class="nota">${cac ? 'Honorário e custo' : 'Honorário'} de toda a história, não só do período escolhido. O mês 1 é a média de ${n0(s[0].n)} pacientes; o mês ${fim.mes + 1}, de ${n0(fim.n)}, porque os outros ainda não completaram esse tempo.</p>`;
+      curva = `<svg class="curva" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cada paciente trouxe ${F0.format(s[0].valor)} reais no primeiro mês e ${F0.format(fim.valor)} reais até o mês ${fim.mes + 1}."><path class="chao" d="M0 ${H - B}H${W}"/>${cac ? `<path class="litoral" d="M0 ${py(cac)}H${W}"/><text x="${W}" y="${py(cac) + 28}" text-anchor="end">custou trazer: R$ ${F0.format(cac)}</text>` : ''}<path class="traco" d="M${s.map((x, i) => px(i).toFixed(1) + ' ' + py(x.valor).toFixed(1)).join('L')}"/>${s.map((x, i) => `<circle cx="${px(i)}" cy="${py(x.valor)}" r="5"><title>Mês ${x.mes + 1}: R$ ${F0.format(x.valor)}, ${x.n} pacientes</title></circle><text x="${px(i)}" y="${H - 10}" text-anchor="middle">${i ? x.mes + 1 : 'mês 1'}</text>`).join('')}<text class="forte" x="0" y="${py(s[0].valor) - 22}">R$ ${F0.format(s[0].valor)}</text><text class="forte" x="${px(s.length - 1)}" y="${py(fim.valor) - 22}" text-anchor="middle">R$ ${F0.format(fim.valor)}</text></svg>`;
     }
-    return `<section class="devolve"><div><h2>De onde veio o honorário</h2><p class="sub">${r.semHonorario ? `${plural(r.atend, 'atendimento', 'atendimentos')} no período, sem honorário informado.` : `${rs(r.fee)} no período.`}</p>${comp}</div><div><h2>Quanto um paciente devolve com o tempo</h2>${curva}</div></section>`;
+    const base10 = s.length > 1 ? `Toda a história, não só o período. O mês 1 é a média de ${n0(s[0].n)} pacientes; o último, de ${n0(s[s.length - 1].n)}.` : '';
+    if (!comp && !curva) return '';
+    return `<section class="devolve${comp && curva ? '' : ' so'}">${comp ? `<div><h2>De onde veio o honorário</h2>${comp}</div>` : ''}${curva ? `<div><h2>Honorário por paciente no tempo${info(base10)}</h2>${curva}</div>` : ''}</section>`;
   }
 
   function tabelaPartes(m) {
     if (!m.partes.length) return '';
     const a = m.a, nomeC = NIVEL[m.campo][0], fechaKw = m.campo === 'kw';
-    const gasto = ['Gasto', r => rs(r.spend || null)], devolve = [['Honorário', r => honorario(r, rs)], ['Retorno por R$ 1', r => rs2(r.roas)]], passos = [['Cliques', r => r.clicks ? n0(r.clicks) : VAZIO], ['Contatos', r => n0(r.leads)], ['Agendados', r => n0(r.scheduled)], ['Atendidos', r => n0(r.completed)], ['Pacientes novos', novos], ['Custo por paciente novo', r => rs(r.cac)]];
+    const gasto = ['Gasto', r => rs(r.spend || null)], devolve = [['Honorário', r => honorario(r, rs)], ['ROAS', r => x2(r.roas)]], passos = [['Cliques', r => r.clicks ? n0(r.clicks) : VAZIO], ['Contatos', r => n0(r.leads)], ['Agendados', r => n0(r.scheduled)], ['Atendidos', r => n0(r.completed)], ['Pacientes novos', novos], ['CAC', r => rs(r.cac)]];
     const cols = m.an === 'rentabilidade' ? [gasto, ...devolve, ...passos] : [gasto, ...passos, ...devolve];
     const linhas = m.partes, somado = linhas.reduce((s, x) => s + Math.round(x.pesa || 0), 0), somaDifere = m.foco.delta != null && Math.abs(somado - Math.round(m.foco.delta)) >= 1;
     const soArredonda = m.foco.delta != null && Math.abs(linhas.reduce((s, x) => s + (x.pesa || 0), 0) - m.foco.delta) < 0.5;
     const celula = (c, x) => c[1](N.semGastoAlheio(x.agora));
     const pesa = x => x.pesa == null || (x.esperado == null && x.porque !== 'parado') || x.porque === 'sem_historico' ? VAZIO : a.cmp(m.an === 'aquisicao' ? Math.round(x.pesa) : x.pesa);
-    return `<section><h2>${{ ch: 'Por origem', ca: 'Por campanha', ag: 'Por grupo de anúncios', kw: 'Por palavra-chave', pr: 'Por procedimento', mo: 'Por forma de pagamento' }[m.campo]}</h2><p class="sub">${m.campo === 'ch' ? 'Escolha uma origem para abrir o que tem dentro dela.' : `Do que mais puxou para baixo ao que mais puxou para cima, contra ${N.divideGasto(m.campo) ? `o ritmo ${m.no[0][1] === 'doctoralia' ? 'da Doctoralia inteira' : `do ${E(C[m.no[0][1]] || m.no[0][1])} inteiro`}` : 'o ritmo que cada um tinha antes'}.`}</p><div class="tabela" tabindex="0" role="region" aria-label="${nomeC}"><table class="fixa"><thead><tr><th scope="col">${nomeC}</th><th scope="col">Situação</th><th scope="col" class="n">${a.saldo}</th>${cols.map(c => `<th scope="col" class="n">${c[0]}</th>`).join('')}</tr></thead><tbody>${linhas.map(x => `<tr><th scope="row"><button type="button" data-desce="${E(x.campo)}|${E(x.valor)}">${curto(nomeV(x.campo, x.valor))}</button></th><td>${selo(x.selo)}</td><td class="n">${pesa(x)}</td>${cols.map(c => `<td class="n">${celula(c, x)}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><th scope="row">Total</th><td>${selo(m.foco.selo)}</td><td class="n">${pesa(Object.assign({ pesa: m.foco.delta }, m.foco))}</td>${cols.map(c => `<td class="n">${celula(c, m.foco)}</td>`).join('')}</tr></tfoot></table></div>${somaDifere ? `<p class="nota">${m.campo === 'ch' ? 'Cada origem é comparada com o ritmo dela, e o total com o ritmo de todas juntas. Por isso a primeira coluna de números não soma exatamente o total.' : soArredonda ? 'Os números aparecem arredondados, por isso a soma das linhas pode ficar um pouco acima ou abaixo do total.' : `Parte da história não traz ${nomeC.toLowerCase()} registrado e entra só no total. Por isso a primeira coluna de números não soma exatamente o total.`}</p>` : ''}${fechaKw && m.semPalavra ? `<p class="nota">${plural(m.semPalavra, 'paciente novo chegou', 'pacientes novos chegaram')} por este grupo sem a palavra registrada: ${m.semPalavra === 1 ? 'entra' : 'entram'} só no total.</p>` : ''}<p class="nota">Atendidos podem passar de agendados: quem agendou antes do período e foi atendido nele conta só em atendidos. Direto é quem chegou sem anúncio nem Doctoralia: indicação, retorno ou busca pelo nome. Paciente novo é o primeiro atendimento pago da vida dele aqui.</p></section>`;
+    const nota = [somaDifere ? m.campo === 'ch' ? 'Cada origem é comparada com o ritmo dela, e o total com o de todas juntas: a primeira coluna não soma exatamente o total.' : soArredonda ? 'Números arredondados: a soma pode diferir um pouco do total.' : `Parte da história não traz ${nomeC.toLowerCase()} e entra só no total.` : '',
+      fechaKw && m.semPalavra ? `${plural(m.semPalavra, 'paciente novo veio', 'pacientes novos vieram')} sem a palavra registrada e ${m.semPalavra === 1 ? 'entra' : 'entram'} só no total.` : '',
+      'Atendidos podem passar de agendados: quem agendou antes do período conta só em atendidos. Direto é quem chegou sem anúncio nem Doctoralia. Paciente novo é o primeiro atendimento pago.'].filter(Boolean).join(' ');
+    return `<section><h2>${{ ch: 'Por origem', ca: 'Por campanha', ag: 'Por grupo de anúncios', kw: 'Por palavra-chave', pr: 'Por procedimento', mo: 'Por forma de pagamento' }[m.campo]}${info(nota)}</h2><div class="tabela" tabindex="0" role="region" aria-label="${nomeC}"><table class="fixa"><thead><tr><th scope="col">${nomeC}</th><th scope="col">Situação</th><th scope="col" class="n">${a.saldo}</th>${cols.map(c => `<th scope="col" class="n">${c[0]}</th>`).join('')}</tr></thead><tbody>${linhas.map(x => `<tr><th scope="row"><button type="button" data-desce="${E(x.campo)}|${E(x.valor)}">${curto(nomeV(x.campo, x.valor))}</button></th><td>${selo(x.selo)}</td><td class="n">${pesa(x)}</td>${cols.map(c => `<td class="n">${celula(c, x)}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><th scope="row">Total</th><td>${selo(m.foco.selo)}</td><td class="n">${pesa(Object.assign({ pesa: m.foco.delta }, m.foco))}</td>${cols.map(c => `<td class="n">${celula(c, m.foco)}</td>`).join('')}</tr></tfoot></table></div></section>`;
   }
 
   const ABAS = {
-    custo: ['Custo e retorno', [['Gasto', r => rs2(r.spend || null)], ['Custo por contato', r => r.spend && r.leads ? rs2(r.spend / r.leads) : VAZIO], ['Custo por marcado', r => r.spend && r.marked ? rs2(r.spend / r.marked) : VAZIO], ['Custo por agendamento', r => r.spend && r.scheduled ? rs2(r.spend / r.scheduled) : VAZIO], ['Custo por atendido', r => rs2(r.cpr)], ['Custo por paciente novo', r => rs2(r.cac)], ['Honorário', r => honorario(r, rs2)], ['ROAS', r => x2(r.roas)]]],
+    custo: ['Custo', [['Gasto', r => rs2(r.spend || null)], ['Custo por contato', r => rs2(CUSTO.leads(r))], ['Custo por marcado', r => rs2(CUSTO.marked(r))], ['Custo por agendamento', r => rs2(CUSTO.scheduled(r))], ['Custo por atendido', r => rs2(CUSTO.completed(r))], ['CAC', r => rs2(CUSTO.novos(r))], ['Honorário', r => honorario(r, rs2)], ['ROAS', r => x2(r.roas)]]],
     conversoes: ['Conversões', [['Clique que vira contato', r => r.clicks ? pct(r.leads / r.clicks) : VAZIO], ['Contato que marca', r => r.leads ? pct(r.marked / r.leads) : VAZIO], ['Marcado que agenda', r => r.marked ? pct(r.scheduled / r.marked) : VAZIO], ['Agendado que é atendido', r => r.scheduled ? pct(r.completed / r.scheduled) : VAZIO], ['Atendido com upsell', r => r.completed ? pct(r.upsells / r.completed) : VAZIO]]],
     volumes: ['Volumes', [['Impressões', r => n0(r.impressions || null)], ['Cliques', r => n0(r.clicks || null)], ['Contatos', r => n0(r.leads)], ['Marcados', r => n0(r.marked)], ['Agendados', r => n0(r.scheduled)], ['Atendidos', r => n0(r.completed)], ['Pacientes novos', novos], ['Upsell', r => n0(r.upsells)], ['Faturado', r => rs2(r.billed)], ['Honorário', r => honorario(r, rs2)]]],
   };
@@ -195,8 +207,7 @@
   }
   function detalhe(m) {
     const cols = ABAS[ui.aba][1], rot = (a, z) => ui.grao === 'day' ? diaCheio(a) : ui.grao === 'month' ? `${mesN(N.mesDe(a))} de ${N.iso(a).slice(0, 4)}` : `${dia(a)} a ${dia(z)}`;
-    const grupo = (nome, itens, atual, attr) => `<div class="escolha" role="group" aria-label="${nome}">${itens.map(([k, t]) => `<button type="button" data-${attr}="${k}" aria-pressed="${k === atual}">${t}</button>`).join('')}</div>`;
-    return `<details data-bloco="detalhe"${aberto.detalhe ? ' open' : ''}><summary>Detalhe por dia, semana ou mês</summary>${aberto.detalhe ? `<div class="barra">${grupo('Medidas', Object.entries(ABAS).map(([k, v]) => [k, v[0]]), ui.aba, 'aba')}${grupo('Agrupar por', Object.entries(GRAO), ui.grao, 'grao')}</div><div class="tabela" tabindex="0" role="region" aria-label="Detalhe"><table class="fixa"><thead><tr><th scope="col">${GRAO[ui.grao]}</th>${cols.map(c => `<th scope="col" class="n">${c[0]}</th>`).join('')}</tr></thead><tbody>${baldes(m).map(([a, z]) => { const r = N.semGastoAlheio(N.soma(m.b, a, z, m.f)); return `<tr><th scope="row">${rot(a, z)}</th>${cols.map(c => `<td class="n">${c[1](r)}</td>`).join('')}</tr>`; }).join('')}</tbody><tfoot><tr><th scope="row">Período</th>${cols.map(c => `<td class="n">${c[1](N.semGastoAlheio(m.foco.agora))}</td>`).join('')}</tr></tfoot></table></div>${ui.aba === 'conversoes' ? '<p class="nota">Aqui cada taxa divide os totais do mesmo período, como no painel atual, e pode passar de 100%. Para as mesmas pessoas, veja “Em que etapa mudou”.</p>' : ''}` : ''}</details>`;
+    return `<details data-bloco="detalhe"${aberto.detalhe ? ' open' : ''}><summary>Detalhe por dia, semana ou mês</summary>${aberto.detalhe ? `<div class="barra">${escolha('Medidas', Object.entries(ABAS).map(([k, v]) => [k, v[0]]), ui.aba, 'aba')}${escolha('Agrupar por', Object.entries(GRAO), ui.grao, 'grao')}${ui.aba === 'conversoes' ? info('Cada taxa divide pela etapa anterior no mesmo período e pode passar de 100%.') : ''}</div><div class="tabela" tabindex="0" role="region" aria-label="Detalhe"><table class="fixa"><thead><tr><th scope="col">${GRAO[ui.grao]}</th>${cols.map(c => `<th scope="col" class="n">${c[0]}</th>`).join('')}</tr></thead><tbody>${baldes(m).map(([a, z]) => { const r = N.semGastoAlheio(N.soma(m.b, a, z, m.f)); return `<tr><th scope="row">${rot(a, z)}</th>${cols.map(c => `<td class="n">${c[1](r)}</td>`).join('')}</tr>`; }).join('')}</tbody><tfoot><tr><th scope="row">Período</th>${cols.map(c => `<td class="n">${c[1](N.semGastoAlheio(m.foco.agora))}</td>`).join('')}</tr></tfoot></table></div>` : ''}</details>`;
   }
 
   const LISTA = {
@@ -212,8 +223,9 @@
   function lista(m, qual) {
     const [nome, cols] = LISTA[qual], g = listas[qual], ok = g && g.chave === chaveLista(m);
     const cel = (l, [k, , t]) => { const v = l[k]; return v == null || v === '' ? VAZIO : t === 'd' ? diaCheio(N.num(v)) : t === 'c' ? E(C[v] || v) : t === 't' ? E(EVENTO[v] || v) : t === 'r' ? rs2(v) : E(v); };
-    const corpo = !aberto[qual] ? '' : !ok ? '<p class="espera curta" role="status">Buscando a lista…</p>' : g.erro ? `<p class="sub" role="alert">A lista não chegou: ${E(g.erro)}</p>` : !g.linhas.length ? '<p class="sub">Ninguém neste recorte.</p>' : `${m.f.kw ? '<p class="nota">A lista vai até o grupo de anúncios: não separa por palavra.</p>' : ''}<p class="nota">${plural(g.linhas.length, 'linha', 'linhas')}.</p><div class="tabela alta" tabindex="0" role="region" aria-label="${nome}"><table><thead><tr>${cols.map(c => `<th scope="col"${c[2] === 'r' ? ' class="n"' : ''}>${c[1]}</th>`).join('')}</tr></thead><tbody>${g.linhas.map(l => `<tr>${cols.map(c => `<td${c[2] === 'r' ? ' class="n"' : ''}>${cel(l, c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-    return `<details data-bloco="${qual}"${aberto[qual] ? ' open' : ''}><summary>${nome}</summary>${corpo}</details>`;
+    const grupoInteiro = m.f.kw ? `<p class="sub">Grupo de anúncios inteiro${info('A lista vai até o grupo de anúncios: não separa por palavra.')}</p>` : '';
+    const corpo = !aberto[qual] ? '' : !ok ? '<p class="espera curta" role="status">Buscando a lista…</p>' : g.erro ? `<p class="sub" role="alert">A lista não chegou: ${E(g.erro)}</p>` : !g.linhas.length ? grupoInteiro + '<p class="sub">Ninguém neste recorte.</p>' : `${grupoInteiro}<div class="tabela alta" tabindex="0" role="region" aria-label="${nome}"><table><thead><tr>${cols.map(c => `<th scope="col"${c[2] === 'r' ? ' class="n"' : ''}>${c[1]}</th>`).join('')}</tr></thead><tbody>${g.linhas.map(l => `<tr>${cols.map(c => `<td${c[2] === 'r' ? ' class="n"' : ''}>${cel(l, c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return `<details data-bloco="${qual}"${aberto[qual] ? ' open' : ''}><summary>${nome}${ok && !g.erro && aberto[qual] ? ` <span class="leve">${n0(g.linhas.length)}</span>` : ''}</summary>${corpo}</details>`;
   }
   async function buscaListas(m, ctx) {
     for (const qual of Object.keys(LISTA)) {
@@ -232,17 +244,12 @@
   function controles(m) {
     const op = (l, r) => `<optgroup label="${r}">${l.map(x => `<option value="${x[0]}"${x[0] === m.sel[0] ? ' selected' : ''}>${x[1]}</option>`).join('')}</optgroup>`;
     const livre = m.sel[0] === 'livre';
-    return `<div class="comando"><div class="escolha analises" role="group" aria-label="Pergunta">${Object.entries(AN).map(([k, v]) => `<button type="button" data-an="${k}" aria-pressed="${k === m.an}">${v.nome}</button>`).join('')}</div><label class="ctl periodo"><span class="vh">Período</span><select id="periodo">${op(m.per.slice(0, 6), 'Período')}${op(m.per.slice(6), 'Um mês')}<option value="livre"${livre ? ' selected' : ''}>Escolher datas</option></select></label>${livre ? `<span class="datas"><label class="ctl"><span class="vh">De</span><input type="date" id="de" value="${N.iso(m.j.de)}"></label><label class="ctl"><span class="vh">Até</span><input type="date" id="ate" value="${N.iso(m.j.ate)}"></label></span>` : ''}${painelFiltros(m)}</div>`;
+    return `<div class="comando"><div class="escolha analises" role="group" aria-label="Análise">${Object.entries(AN).map(([k, v]) => `<button type="button" data-an="${k}" aria-pressed="${k === m.an}">${v.nome}</button>`).join('')}</div><label class="ctl periodo"><span class="vh">Período</span><select id="periodo">${op(m.per.slice(0, 6), 'Período')}${op(m.per.slice(6), 'Um mês')}<option value="livre"${livre ? ' selected' : ''}>Escolher datas</option></select></label>${livre ? `<span class="datas"><label class="ctl"><span class="vh">De</span><input type="date" id="de" value="${N.iso(m.j.de)}"></label><label class="ctl"><span class="vh">Até</span><input type="date" id="ate" value="${N.iso(m.j.ate)}"></label></span>` : ''}${painelFiltros(m)}</div>`;
   }
   function trilha(m) {
     if (!m.no.length) return '';
-    return `<nav class="trilha" aria-label="Caminho"><button type="button" data-sobe="0">Todas as origens</button>${m.no.map(([c, v], i) => `<span aria-hidden="true" class="seta"></span>${i === m.no.length - 1 ? `<span aria-current="page">${curto(nomeV(c, v))}</span>` : `<button type="button" data-sobe="${i + 1}">${curto(nomeV(c, v))}</button>`}`).join('')}</nav>`;
+    return `<nav class="trilha" aria-label="Caminho"><button type="button" data-sobe="0">Todas as origens</button>${m.no.map(([c, v], i) => `<span aria-hidden="true" class="seta"></span>${i === m.no.length - 1 ? `<span aria-current="page">${curto(nomeV(c, v))}</span>` : `<button type="button" data-sobe="${i + 1}">${curto(nomeV(c, v))}</button>`}`).join('')}${info(m.limite && texto(m.limite))}</nav>`;
   }
-  function resumo(m) {
-    const x = m.foco, a = m.a;
-    return `<p class="resumo">${m.no.length ? 'Aqui' : 'No total'}: ${selo(x.selo)} ${fato(x, a)}${esperado(x, a) ? `. ${esperado(x, a)}` : ''}. ${taxas(x, a, m.no.length > 1 ? reguaDe(m) : null)}. <span class="leve">${porque(x, a)}.</span>${x.agora.semValor && !x.agora.semHonorario ? ` <span class="leve">${plural(x.agora.semValor, 'atendimento está', 'atendimentos estão')} sem honorário informado e ${x.agora.semValor === 1 ? 'fica' : 'ficam'} fora da soma.</span>` : ''}</p>`;
-  }
-
   let ultimo = null;
   window.Casca.tela('funil', {
     nome: 'Funil', porCliente: true,
@@ -253,10 +260,11 @@
     },
     desenha(dados, ctx) {
       const m = ultimo = modelo(dados, ctx);
-      if (!m.b.fatos.length && !m.b.gasto.length) return '<h1><span class="calmo">Este cliente ainda não tem funil registrado.</span></h1><p class="sub">Quando o primeiro contato, agendamento ou gasto de anúncio entrar, a análise aparece aqui.</p>';
-      return `${controles(m)}${trilha(m)}<h1>${titulo(m)}</h1><p class="sub">${comparacao(m)}</p>${resumo(m)}${mapa(m)}${m.limite ? `<p class="limite">${m.limite}</p>` : ''}${meses(m)}${passagens(m)}${devolve(m)}${tabelaPartes(m)}<section class="blocos">${detalhe(m)}${lista(m, 'completed')}${lista(m, 'marked')}</section>`;
+      if (!m.b.fatos.length && !m.b.gasto.length) return `<h1 class="vh">${E(ctx.nome(ctx.cliente))}</h1><p class="espera">Ainda não começou.</p>`;
+      if (m.an === 'rentabilidade') m.marcos = N.marcos(m.base === 'event' ? m.b : N.preparar(dados, ctx.hoje, 'event'));
+      return `<h1 class="vh">${m.a.nome}, ${E(ctx.nome(ctx.cliente))}</h1>${controles(m)}${trilha(m)}${m.an === 'aquisicao' ? aquisicao(m) : rentabilidade(m)}${meses(m)}${mapa(m)}${devolve(m)}${tabelaPartes(m)}<section class="blocos">${detalhe(m)}${passagens(m)}${lista(m, 'completed')}${lista(m, 'marked')}</section>`;
     },
-    depois(raiz, dados, ctx) { buscaListas(ultimo, ctx); const l = raiz.querySelector('.meses'); if (l) l.scrollLeft = l.scrollWidth; },
+    depois(raiz, dados, ctx) { buscaListas(ultimo, ctx); const l = raiz.querySelector('.meses'); if (l) l.scrollLeft = l.scrollWidth; if (ultimo.an === 'aquisicao' && (ultimo.b.fatos.length || ultimo.b.gasto.length)) G.anima(raiz.querySelector('.girassol'), ultimo.cliente, doGirassol(ultimo).sementes); },
   });
 
   const naTela = () => document.body.dataset.tela === 'funil' && ultimo;
@@ -264,13 +272,14 @@
     if (!naTela()) return;
     const ctx = window.Casca.ctx, sum = ev.target.closest('summary');
     if (sum) { const d = sum.parentElement.dataset.bloco; if (d) { ev.preventDefault(); aberto[d] = !aberto[d]; ctx.pinta(); } return; }
-    const el = ev.target.closest('[data-an],[data-desce],[data-sobe],[data-per],[data-aba],[data-grao],[data-limpa]');
+    const el = ev.target.closest('[data-an],[data-desce],[data-sobe],[data-per],[data-modo],[data-aba],[data-grao],[data-limpa]');
     if (!el) { if (aberto.filtros && !ev.target.closest('.filtros')) { aberto.filtros = false; ctx.pinta(); } return; }
     const d = el.dataset;
     if (d.an) ctx.muda({ an: d.an });
     else if (d.desce) { const i = d.desce.indexOf('|'), campo = d.desce.slice(0, i); if (ultimo.no.some(x => x[0] === campo)) return; ctx.muda({ no: [...ultimo.no, [campo, d.desce.slice(i + 1)]] }, { novaPagina: true }); scrollTo(0, 0); }
     else if (d.sobe) { ctx.muda({ no: ultimo.no.slice(0, +d.sobe) }, { novaPagina: true }); scrollTo(0, 0); }
     else if (d.per) { ctx.muda({ per: d.per }); scrollTo(0, 0); }
+    else if (d.modo) { ui.modo = d.modo; ctx.pinta(); }
     else if (d.aba) { ui.aba = d.aba; ctx.pinta(); }
     else if (d.grao) { ui.grao = d.grao; ctx.pinta(); }
     else if ('limpa' in d) ctx.muda({ f: {}, base: '' });
@@ -283,5 +292,7 @@
     else if (d.base) ctx.muda({ base: d.base });
     else if (d.campo) { const f = Object.assign({}, ultimo.filtro), l = new Set(f[d.campo] || []); if (el.checked) l.add(el.value); else l.delete(el.value); if (l.size) f[d.campo] = [...l]; else delete f[d.campo]; ctx.muda({ f, no: N.caminhoQueCabe(ultimo.no, f) }); }
   });
+  const realca = ev => { const li = ev.target.closest && ev.target.closest('[data-etapa]'), g = naTela() && document.querySelector('.girassol'); if (g) g.dataset.foco = li ? li.dataset.etapa : ''; };
+  document.addEventListener('pointerover', realca); document.addEventListener('focusin', realca);
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && naTela() && aberto.filtros) { aberto.filtros = false; window.Casca.ctx.pinta(); } });
 })();

@@ -178,6 +178,18 @@
     while (m <= fim) { const ini = num(m + '-01'); const a = Math.max(ini, b.ini), z = Math.min(ini + diasNoMes(m) - 1, b.hoje); out.push(Object.assign({ mes: m }, soma(b, a, z, f))); m = somaMes(m, 1); }
     return out;
   }
+  const CASE = { pequeno: { honorario: 4000, roas: 4, seguidos: 2 }, grande: { honorario: 8000, roas: 5 } };
+  function marcos(b) {
+    const s = meses(b, {}), fechados = s.filter(x => x.mes < mesDe(b.hoje)), quando = { pagante: null, dois: null, pequeno: null, grande: null };
+    let pagantes = 0, seguidos = 0;
+    for (const x of s) { pagantes += x.novos; if (!quando.pagante && pagantes >= 1) quando.pagante = x.mes; if (!quando.dois && pagantes >= 2) quando.dois = x.mes; }
+    for (const x of fechados) {
+      seguidos = x.fee > CASE.pequeno.honorario && x.roas > CASE.pequeno.roas ? seguidos + 1 : 0;
+      if (!quando.pequeno && seguidos >= CASE.pequeno.seguidos) quando.pequeno = x.mes;
+      if (!quando.grande && x.fee >= CASE.grande.honorario && x.roas >= CASE.grande.roas) quando.grande = x.mes;
+    }
+    return quando;
+  }
   function desdeQuando(b, f, analise, sobe, ate) {
     const s = meses(b, f, ate), comGasto = s.some(x => x.spend > 0);
     const e = s.map(x => comGasto ? x.spend : x.dias), y = s.map(x => analise === 'aquisicao' ? x.novos : x.fee);
@@ -270,5 +282,5 @@
     }
     return curva;
   }
-  return { preparar, janela, julgar, soma, meses, origens, filhos, dentro, passagens, desdeQuando, safra, num, iso, mesDe, somaMes, CANAIS, ORDEM, NIVEL, MENSALIDADE, CAMPOS_FILTRO, passa, CERTEZA, MIN_ESPERADO, PRAZO, caudaDaTurma, seloDaEtapa, caminhoQueCabe, taxaConfiavel, divideGasto, semGastoAlheio };
+  return { preparar, marcos, janela, julgar, soma, meses, origens, filhos, dentro, passagens, desdeQuando, safra, num, iso, mesDe, somaMes, CANAIS, ORDEM, NIVEL, MENSALIDADE, CAMPOS_FILTRO, passa, CERTEZA, MIN_ESPERADO, PRAZO, caudaDaTurma, seloDaEtapa, caminhoQueCabe, taxaConfiavel, divideGasto, semGastoAlheio };
 });

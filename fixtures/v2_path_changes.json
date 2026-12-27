@@ -1,0 +1,124 @@
+{
+ "schema": {
+  "fields": [
+   {
+    "name": "row_json",
+    "type": "STRING"
+   }
+  ]
+ },
+ "rows": [
+  {
+   "f": [
+    {
+     "v": "{\"tenant\": \"ana-prado\", \"applied_at\": \"2026-12-26T21:20:00Z\", \"seq\": 1, \"change_id\": \"c03\", \"kind\": \"module\", \"op\": \"set\", \"key\": \"ai_attendant\", \"module\": null, \"from_value\": \"em montagem\", \"to_value\": \"no ar\", \"effect\": \"proves\", \"reason\": \"A IA já respondeu pacientes de verdade hoje.\", \"quote\": \"a IA atendeu quatro pacientes hoje e marcou dois sozinha\", \"source_event_id\": \"1\", \"source_event\": \"work_goal_achieved\", \"source_date\": \"2026-12-26\", \"source_at\": \"2026-12-26T18:00:00Z\", \"registered_at\": \"2026-12-26T18:10:00Z\", \"review\": null, \"reviewed_at\": null, \"review_why\": null, \"value\": \"no ar\", \"effective_op\": \"set\", \"state\": \"active\", \"later_change_ids\": null, \"related_change_ids\": null, \"merged_into\": null, \"rules_version\": \"fixture\", \"contradicted_at\": null}"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "{\"tenant\": \"ana-prado\", \"applied_at\": \"2026-12-26T21:00:00Z\", \"seq\": 1, \"change_id\": \"c12\", \"kind\": \"goal\", \"op\": \"add\", \"key\": \"g3\", \"module\": null, \"from_value\": null, \"to_value\": \"Fechar parceria com duas academias do bairro\", \"effect\": \"proves\", \"reason\": \"Ana decidiu buscar paciente nas academias\", \"quote\": \"quero fechar com duas academias aqui do bairro até março, já falei com uma delas\", \"source_event_id\": \"1\", \"source_event\": \"whatsapp_day\", \"source_date\": \"2026-12-26\", \"source_at\": \"2026-12-22T18:00:00Z\", \"registered_at\": \"2026-12-22T18:10:00Z\", \"review\": null, \"reviewed_at\": null, \"review_why\": null, \"value\": \"Fechar parceria com duas academias do bairro\", \"effective_op\": \"add\", \"state\": \"active\", \"later_change_ids\": [], \"related_change_ids\": [], \"merged_into\": null, \"rules_version\": \"fixture\", \"contradicted_at\": null}"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "{\"tenant\": \"ana-prado\", \"applied_at\": \"2026-12-26T20:20:00Z\", \"seq\": 1, \"change_id\": \"c01\", \"kind\": \"goal\", \"op\": \"replace\", \"key\": \"g0\", \"module\": null, \"from_value\": \"Aumentar o investimento em janeiro\", \"to_value\": \"Atender mais pacientes novos em janeiro com o mesmo investimento\", \"effect\": \"proves\", \"reason\": \"Você decidiu não mexer no valor do anúncio em janeiro.\", \"quote\": \"em janeiro mantém o mesmo investimento e a gente busca eficiência\", \"source_event_id\": \"1\", \"source_event\": \"work_note\", \"source_date\": \"2026-12-26\", \"source_at\": \"2026-12-26T18:00:00Z\", \"registered_at\": \"2026-12-26T18:10:00Z\", \"review\": null, \"reviewed_at\": null, \"review_why\": null, \"value\": \"Atender mais pacientes novos em janeiro com o mesmo investimento\", \"effective_op\": \"replace\", \"state\": \"active\", \"later_change_ids\": null, \"related_change_ids\": null, \"merged_into\": null, \"rules_version\": \"fixture\", \"contradicted_at\": null}"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "{\"tenant\": \"ana-prado\", \"applied_at\": \"2026-12-26T20:00:00Z\", \"seq\": 1, \"change_id\": \"c13\", \"kind\": \"goal\", \"op\": \"remove\", \"key\": \"g1\", \"module\": null, \"from_value\": \"Completar a ficha no Google Maps\", \"to_value\": null, \"effect\": \"proves\", \"reason\": \"A ficha ficou completa\", \"quote\": \"ficha do Google pronta, com fotos, horário e convênios\", \"source_event_id\": \"1\", \"source_event\": \"work_goal_achieved\", \"source_date\": \"2026-12-26\", \"source_at\": \"2026-12-22T18:00:00Z\", \"registered_at\": \"2026-12-22T18:10:00Z\", \"review\": null, \"reviewed_at\": null, \"review_why\": null, \"value\": null, \"effective_op\": \"remove\", \"state\": \"active\", \"later_change_ids\": [], \"related_change_ids\": [], \"merged_into\": null, \"rules_version\": \"fixture\", \"contradicted_at\": null}"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "{\"tenant\": \"ana-prado\", \"applied_at\": \"2026-12-25T03:20:00Z\", \"seq\": 1, \"change_id\": \"c04\", \"kind\": \"module\", \"op\": \"set\", \"key\": \"reputation\", \"module\": null, \"from_value\": \"em montagem\", \"to_value\": \"travado\", \"effect\": \"proves\", \"reason\": \"A ficha do Google espera um documento da clínica.\", \"quote\": \"o Google pediu o comprovante de endereço e a clínica ainda não mandou\", \"source_event_id\": \"1\", \"source_event\": \"whatsapp_day\", \"source_date\": \"2026-12-24\", \"source_at\": \"2026-12-24T18:00:00Z\", \"registered_at\": \"2026-12-24T18:10:00Z\", \"review\": null, \"reviewed_at\": null, \"review_why\": null, \"value\": \"travado\", \"effective_op\": \"set\", \"state\": \"active\", \"later_change_ids\": null, \"related_change_ids\": null, \"merged_into\": null, \"rules_version\": \"fixture\", \"contradicted_at\": null}"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "{\"tenant\": \"carla-viana\", \"applied_at\": \"2026-12-23T21:00:00Z\", \"seq\": 1, \"change_id\": \"c14\", \"kind\": \"goal\", \"op\": \"replace\", \"key\": \"g0\", \"module\": null, \"from_value\": \"Abrir agenda no período da tarde\", \"to_value\": \"Abrir agenda aos sábados de manhã\", \"effect\": \"proves\", \"reason\": \"Carla trocou a tarde pelo sábado\", \"quote\": \"de tarde não vai dar mesmo, prefiro abrir sábado de manhã\", \"source_event_id\": \"1\", \"source_event\": \"whatsapp_day\", \"source_date\": \"2026-12-23\", \"source_at\": \"2026-12-22T18:00:00Z\", \"registered_at\": \"2026-12-22T18:10:00Z\", \"review\": null, \"reviewed_at\": null, \"review_why\": null, \"value\": \"Abrir agenda aos sábados de manhã\", \"effective_op\": \"replace\", \"state\": \"active\", \"later_change_ids\": [], \"related_change_ids\": [], \"merged_into\": null, \"rules_version\": \"fixture\", \"contradicted_at\": null}"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "{\"tenant\": \"elisa-moura\", \"applied_at\": \"2026-12-22T21:00:00Z\", \"seq\": 1, \"change_id\": \"c15\", \"kind\": \"goal\", \"op\": \"merge\", \"key\": \"g1\", \"module\": null, \"from_value\": \"Pôr um robô no WhatsApp\", \"to_value\": null, \"effect\": \"Quadro com uma linha a menos\", \"reason\": \"Era o mesmo objetivo com outras palavras\", \"quote\": \"o robô e a IA são a mesma coisa, pode juntar\", \"source_event_id\": \"1\", \"source_event\": \"whatsapp_day\", \"source_date\": \"2026-12-22\", \"source_at\": \"2026-12-22T18:00:00Z\", \"registered_at\": \"2026-12-22T18:10:00Z\", \"review\": null, \"reviewed_at\": null, \"review_why\": null, \"value\": null, \"effective_op\": \"merge\", \"state\": \"active\", \"later_change_ids\": [], \"related_change_ids\": [], \"merged_into\": \"g0\", \"rules_version\": \"fixture\", \"contradicted_at\": null}"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "{\"tenant\": \"bento-lima\", \"applied_at\": \"2026-12-22T19:00:00Z\", \"seq\": 1, \"change_id\": \"c06\", \"kind\": \"goal\", \"op\": \"add\", \"key\": \"g0\", \"module\": null, \"from_value\": null, \"to_value\": \"Manter a agenda acima de 60%\", \"effect\": \"proves\", \"reason\": \"A meta foi atingida e agora é segurar.\", \"quote\": \"fechamos a semana com 68% da agenda ocupada\", \"source_event_id\": \"1\", \"source_event\": \"meeting_recorded\", \"source_date\": \"2026-12-22\", \"source_at\": \"2026-12-22T18:00:00Z\", \"registered_at\": \"2026-12-22T18:10:00Z\", \"review\": null, \"reviewed_at\": null, \"review_why\": null, \"value\": \"Manter a agenda acima de 60%\", \"effective_op\": \"add\", \"state\": \"active\", \"later_change_ids\": null, \"related_change_ids\": null, \"merged_into\": null, \"rules_version\": \"fixture\", \"contradicted_at\": null}"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "{\"tenant\": \"ana-prado\", \"applied_at\": \"2026-12-20T19:00:00Z\", \"seq\": 1, \"change_id\": \"c02\", \"kind\": \"goal\", \"op\": \"add\", \"key\": \"g2\", \"module\": null, \"from_value\": null, \"to_value\": \"Publicar dois vídeos por semana sobre dor no ombro e recuperação depois da cirurgia\", \"effect\": \"proves\", \"reason\": \"Vocês combinaram o ritmo dos vídeos.\", \"quote\": \"combinamos dois vídeos por semana, começando pelo ombro\", \"source_event_id\": \"1\", \"source_event\": \"meeting_recorded\", \"source_date\": \"2026-12-20\", \"source_at\": \"2026-12-20T18:00:00Z\", \"registered_at\": \"2026-12-20T18:10:00Z\", \"review\": null, \"reviewed_at\": null, \"review_why\": null, \"value\": \"Publicar dois vídeos por semana sobre dor no ombro e recuperação depois da cirurgia\", \"effective_op\": \"add\", \"state\": \"active\", \"later_change_ids\": null, \"related_change_ids\": null, \"merged_into\": null, \"rules_version\": \"fixture\", \"contradicted_at\": null}"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "{\"tenant\": \"ana-prado\", \"applied_at\": \"2026-12-19T19:00:00Z\", \"seq\": 1, \"change_id\": \"c05\", \"kind\": \"step\", \"op\": \"set\", \"key\": \"s1\", \"module\": null, \"from_value\": null, \"to_value\": \"fazendo\", \"effect\": \"proves\", \"reason\": \"O texto da página começou a ser escrito.\", \"quote\": \"comecei a escrever a página de ombro hoje\", \"source_event_id\": \"1\", \"source_event\": \"task_done\", \"source_date\": \"2026-12-19\", \"source_at\": \"2026-12-19T18:00:00Z\", \"registered_at\": \"2026-12-19T18:10:00Z\", \"review\": null, \"reviewed_at\": null, \"review_why\": null, \"value\": \"fazendo\", \"effective_op\": \"set\", \"state\": \"active\", \"later_change_ids\": null, \"related_change_ids\": null, \"merged_into\": null, \"rules_version\": \"fixture\", \"contradicted_at\": null}"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "{\"tenant\": \"davi-rocha\", \"applied_at\": \"2026-12-13T03:20:00Z\", \"seq\": 1, \"change_id\": \"c07\", \"kind\": \"goal\", \"op\": \"add\", \"key\": \"g0\", \"module\": null, \"from_value\": null, \"to_value\": \"Abrir a tarde\", \"effect\": \"proves\", \"reason\": \"O cliente pediu para abrir o turno da tarde.\", \"quote\": \"quero abrir a tarde também a partir de janeiro\", \"source_event_id\": \"1\", \"source_event\": \"whatsapp_day\", \"source_date\": \"2026-12-12\", \"source_at\": \"2026-12-12T18:00:00Z\", \"registered_at\": \"2026-12-12T18:10:00Z\", \"review\": \"corrected\", \"reviewed_at\": null, \"review_why\": null, \"value\": \"Ativar o segundo turno de atendimento\", \"effective_op\": \"add\", \"state\": \"active\", \"later_change_ids\": null, \"related_change_ids\": [\"c08\"], \"merged_into\": null, \"rules_version\": \"fixture\", \"contradicted_at\": null}"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "{\"tenant\": \"davi-rocha\", \"applied_at\": \"2026-12-12T03:20:00Z\", \"seq\": 1, \"change_id\": \"c08\", \"kind\": \"module\", \"op\": \"set\", \"key\": \"site\", \"module\": null, \"from_value\": \"em montagem\", \"to_value\": \"travado\", \"effect\": \"proves\", \"reason\": \"O domínio está no nome de um fornecedor antigo.\", \"quote\": \"o domínio ainda está com a agência antiga e ela não responde\", \"source_event_id\": \"1\", \"source_event\": \"whatsapp_day\", \"source_date\": \"2026-12-11\", \"source_at\": \"2026-12-11T18:00:00Z\", \"registered_at\": \"2026-12-11T18:10:00Z\", \"review\": null, \"reviewed_at\": null, \"review_why\": null, \"value\": \"travado\", \"effective_op\": \"set\", \"state\": \"active\", \"later_change_ids\": [\"c07\"], \"related_change_ids\": null, \"merged_into\": null, \"rules_version\": \"fixture\", \"contradicted_at\": null}"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "{\"tenant\": \"fabio-dias\", \"applied_at\": \"2026-12-05T19:00:00Z\", \"seq\": 1, \"change_id\": \"c09\", \"kind\": \"pause\", \"op\": \"set\", \"key\": \"project\", \"module\": null, \"from_value\": null, \"to_value\": \"Projeto parado até fevereiro de 2027\", \"effect\": \"proves\", \"reason\": \"Você decidiu esperar a mudança de consultório.\", \"quote\": \"decidimos parar tudo até fevereiro de 2027\", \"source_event_id\": \"1\", \"source_event\": \"work_note\", \"source_date\": \"2026-12-05\", \"source_at\": \"2026-12-05T18:00:00Z\", \"registered_at\": \"2026-12-05T18:10:00Z\", \"review\": null, \"reviewed_at\": null, \"review_why\": null, \"value\": \"Projeto parado até fevereiro de 2027\", \"effective_op\": \"set\", \"state\": \"active\", \"later_change_ids\": null, \"related_change_ids\": null, \"merged_into\": null, \"rules_version\": \"fixture\", \"contradicted_at\": null}"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "{\"tenant\": \"carla-viana\", \"applied_at\": \"2026-12-04T19:00:00Z\", \"seq\": 1, \"change_id\": \"c10\", \"kind\": \"goal\", \"op\": \"add\", \"key\": \"g9\", \"module\": null, \"from_value\": null, \"to_value\": \"Trocar a foto do site\", \"effect\": \"proves\", \"reason\": \"A foto antiga saiu do site.\", \"quote\": \"trocar a foto principal do site\", \"source_event_id\": \"1\", \"source_event\": \"task_done\", \"source_date\": \"2026-12-04\", \"source_at\": \"2026-12-04T18:00:00Z\", \"registered_at\": \"2026-12-04T18:10:00Z\", \"review\": \"undone\", \"reviewed_at\": null, \"review_why\": null, \"value\": \"Trocar a foto do site\", \"effective_op\": \"add\", \"state\": \"undone\", \"later_change_ids\": null, \"related_change_ids\": null, \"merged_into\": null, \"rules_version\": \"fixture\", \"contradicted_at\": null}"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "{\"tenant\": \"bento-lima\", \"applied_at\": \"2026-12-03T19:00:00Z\", \"seq\": 1, \"change_id\": \"c11\", \"kind\": \"module\", \"op\": \"set\", \"key\": \"ads_search\", \"module\": null, \"from_value\": null, \"to_value\": \"travado\", \"effect\": \"proves\", \"reason\": \"A conta de anúncio pediu verificação.\", \"quote\": \"a conta pediu verificação de identidade\", \"source_event_id\": \"1\", \"source_event\": \"task_cancelled\", \"source_date\": \"2026-12-03\", \"source_at\": \"2026-12-03T18:00:00Z\", \"registered_at\": \"2026-12-03T18:10:00Z\", \"review\": null, \"reviewed_at\": null, \"review_why\": null, \"value\": \"travado\", \"effective_op\": \"set\", \"state\": \"overridden\", \"later_change_ids\": null, \"related_change_ids\": null, \"merged_into\": null, \"rules_version\": \"fixture\", \"contradicted_at\": null}"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "{\"tenant\": \"bento-lima\", \"applied_at\": \"2026-12-26T20:00:00Z\", \"seq\": 1, \"change_id\": \"c16\", \"kind\": \"goal\", \"op\": \"remove\", \"key\": \"g5\", \"module\": null, \"from_value\": \"Abrir página para convênio\", \"to_value\": null, \"effect\": \"proves\", \"reason\": \"30 dias sem atividade ligada a este objetivo\", \"quote\": \"\", \"source_event_id\": \"1\", \"source_event\": \"no_activity\", \"source_date\": \"2026-12-26\", \"source_at\": \"2026-12-22T18:00:00Z\", \"registered_at\": \"2026-12-22T18:10:00Z\", \"review\": null, \"reviewed_at\": null, \"review_why\": null, \"value\": null, \"effective_op\": \"remove\", \"state\": \"active\", \"later_change_ids\": [], \"related_change_ids\": [], \"merged_into\": null, \"rules_version\": \"fixture\", \"contradicted_at\": null}"
+    }
+   ]
+  }
+ ]
+}

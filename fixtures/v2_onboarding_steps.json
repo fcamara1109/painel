@@ -1,0 +1,1206 @@
+{
+ "schema": {
+  "fields": [
+   {
+    "name": "step",
+    "type": "STRING"
+   },
+   {
+    "name": "name",
+    "type": "STRING"
+   },
+   {
+    "name": "module",
+    "type": "STRING"
+   },
+   {
+    "name": "phase",
+    "type": "STRING"
+   },
+   {
+    "name": "phase_name",
+    "type": "STRING"
+   }
+  ]
+ },
+ "rows": [
+  {
+   "f": [
+    {
+     "v": "v1"
+    },
+    {
+     "v": "Etapa de exemplo 1"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "F0"
+    },
+    {
+     "v": "Fase 1"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "v2"
+    },
+    {
+     "v": "Etapa de exemplo 2"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "F0"
+    },
+    {
+     "v": "Fase 1"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "b1"
+    },
+    {
+     "v": "Etapa de exemplo 3"
+    },
+    {
+     "v": "profile"
+    },
+    {
+     "v": "F1"
+    },
+    {
+     "v": "Fase 2"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "b2"
+    },
+    {
+     "v": "Etapa de exemplo 4"
+    },
+    {
+     "v": "profile"
+    },
+    {
+     "v": "F1"
+    },
+    {
+     "v": "Fase 2"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "b3"
+    },
+    {
+     "v": "Etapa de exemplo 5"
+    },
+    {
+     "v": "profile"
+    },
+    {
+     "v": "F1"
+    },
+    {
+     "v": "Fase 2"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "b4"
+    },
+    {
+     "v": "Etapa de exemplo 6"
+    },
+    {
+     "v": "profile"
+    },
+    {
+     "v": "F1"
+    },
+    {
+     "v": "Fase 2"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "b5"
+    },
+    {
+     "v": "Etapa de exemplo 7"
+    },
+    {
+     "v": "profile"
+    },
+    {
+     "v": "F1"
+    },
+    {
+     "v": "Fase 2"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "b6"
+    },
+    {
+     "v": "Etapa de exemplo 8"
+    },
+    {
+     "v": "profile"
+    },
+    {
+     "v": "F1"
+    },
+    {
+     "v": "Fase 2"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "b7"
+    },
+    {
+     "v": "Etapa de exemplo 9"
+    },
+    {
+     "v": "profile"
+    },
+    {
+     "v": "F1"
+    },
+    {
+     "v": "Fase 2"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "b8"
+    },
+    {
+     "v": "Etapa de exemplo 10"
+    },
+    {
+     "v": "aura_admin"
+    },
+    {
+     "v": "F1"
+    },
+    {
+     "v": "Fase 2"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "e1"
+    },
+    {
+     "v": "Etapa de exemplo 11"
+    },
+    {
+     "v": "deep_research"
+    },
+    {
+     "v": "F2"
+    },
+    {
+     "v": "Fase 3"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "e2"
+    },
+    {
+     "v": "Etapa de exemplo 12"
+    },
+    {
+     "v": "deep_research"
+    },
+    {
+     "v": "F2"
+    },
+    {
+     "v": "Fase 3"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "e2b"
+    },
+    {
+     "v": "Etapa de exemplo 13"
+    },
+    {
+     "v": "deep_research"
+    },
+    {
+     "v": "F2"
+    },
+    {
+     "v": "Fase 3"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "e3"
+    },
+    {
+     "v": "Etapa de exemplo 14"
+    },
+    {
+     "v": "voice"
+    },
+    {
+     "v": "F2"
+    },
+    {
+     "v": "Fase 3"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "e4"
+    },
+    {
+     "v": "Etapa de exemplo 15"
+    },
+    {
+     "v": "brand_manual"
+    },
+    {
+     "v": "F2"
+    },
+    {
+     "v": "Fase 3"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "e5"
+    },
+    {
+     "v": "Etapa de exemplo 16"
+    },
+    {
+     "v": "brand_manual"
+    },
+    {
+     "v": "F2"
+    },
+    {
+     "v": "Fase 3"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "s1"
+    },
+    {
+     "v": "Etapa de exemplo 17"
+    },
+    {
+     "v": "site"
+    },
+    {
+     "v": "F3"
+    },
+    {
+     "v": "Fase 4"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "s2"
+    },
+    {
+     "v": "Etapa de exemplo 18"
+    },
+    {
+     "v": "site"
+    },
+    {
+     "v": "F3"
+    },
+    {
+     "v": "Fase 4"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "s3"
+    },
+    {
+     "v": "Etapa de exemplo 19"
+    },
+    {
+     "v": "site"
+    },
+    {
+     "v": "F3"
+    },
+    {
+     "v": "Fase 4"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "s4"
+    },
+    {
+     "v": "Etapa de exemplo 20"
+    },
+    {
+     "v": "site"
+    },
+    {
+     "v": "F3"
+    },
+    {
+     "v": "Fase 4"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "s5"
+    },
+    {
+     "v": "Etapa de exemplo 21"
+    },
+    {
+     "v": "site"
+    },
+    {
+     "v": "F3"
+    },
+    {
+     "v": "Fase 4"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "a1"
+    },
+    {
+     "v": "Etapa de exemplo 22"
+    },
+    {
+     "v": "scheduling"
+    },
+    {
+     "v": "F4"
+    },
+    {
+     "v": "Fase 5"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "a2"
+    },
+    {
+     "v": "Etapa de exemplo 23"
+    },
+    {
+     "v": "scheduling"
+    },
+    {
+     "v": "F4"
+    },
+    {
+     "v": "Fase 5"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "a3"
+    },
+    {
+     "v": "Etapa de exemplo 24"
+    },
+    {
+     "v": "ai_attendant"
+    },
+    {
+     "v": "F4"
+    },
+    {
+     "v": "Fase 5"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "a4"
+    },
+    {
+     "v": "Etapa de exemplo 25"
+    },
+    {
+     "v": "ai_attendant"
+    },
+    {
+     "v": "F4"
+    },
+    {
+     "v": "Fase 5"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "h1"
+    },
+    {
+     "v": "Etapa de exemplo 26"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "F4"
+    },
+    {
+     "v": "Fase 5"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "i1"
+    },
+    {
+     "v": "Etapa de exemplo 27"
+    },
+    {
+     "v": "ai_attendant"
+    },
+    {
+     "v": "F5"
+    },
+    {
+     "v": "Fase 6"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "i2"
+    },
+    {
+     "v": "Etapa de exemplo 28"
+    },
+    {
+     "v": "ai_attendant"
+    },
+    {
+     "v": "F5"
+    },
+    {
+     "v": "Fase 6"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "i3"
+    },
+    {
+     "v": "Etapa de exemplo 29"
+    },
+    {
+     "v": "ai_attendant"
+    },
+    {
+     "v": "F5"
+    },
+    {
+     "v": "Fase 6"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "i4"
+    },
+    {
+     "v": "Etapa de exemplo 30"
+    },
+    {
+     "v": "ai_attendant"
+    },
+    {
+     "v": "F5"
+    },
+    {
+     "v": "Fase 6"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "i5"
+    },
+    {
+     "v": "Etapa de exemplo 31"
+    },
+    {
+     "v": "ai_attendant"
+    },
+    {
+     "v": "F5"
+    },
+    {
+     "v": "Fase 6"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "i6"
+    },
+    {
+     "v": "Etapa de exemplo 32"
+    },
+    {
+     "v": "ai_attendant"
+    },
+    {
+     "v": "F5"
+    },
+    {
+     "v": "Fase 6"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "m1"
+    },
+    {
+     "v": "Etapa de exemplo 33"
+    },
+    {
+     "v": "tracking"
+    },
+    {
+     "v": "F6"
+    },
+    {
+     "v": "Fase 7"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "m2"
+    },
+    {
+     "v": "Etapa de exemplo 34"
+    },
+    {
+     "v": "tracking"
+    },
+    {
+     "v": "F6"
+    },
+    {
+     "v": "Fase 7"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "m3"
+    },
+    {
+     "v": "Etapa de exemplo 35"
+    },
+    {
+     "v": "tracking"
+    },
+    {
+     "v": "F6"
+    },
+    {
+     "v": "Fase 7"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "m4"
+    },
+    {
+     "v": "Etapa de exemplo 36"
+    },
+    {
+     "v": "tracking"
+    },
+    {
+     "v": "F6"
+    },
+    {
+     "v": "Fase 7"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "g1"
+    },
+    {
+     "v": "Etapa de exemplo 37"
+    },
+    {
+     "v": "ads_search"
+    },
+    {
+     "v": "F7"
+    },
+    {
+     "v": "Fase 8"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "g0"
+    },
+    {
+     "v": "Etapa de exemplo 38"
+    },
+    {
+     "v": "ads_search"
+    },
+    {
+     "v": "F7"
+    },
+    {
+     "v": "Fase 8"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "g5"
+    },
+    {
+     "v": "Etapa de exemplo 39"
+    },
+    {
+     "v": "ads_search"
+    },
+    {
+     "v": "F7"
+    },
+    {
+     "v": "Fase 8"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "g2"
+    },
+    {
+     "v": "Etapa de exemplo 40"
+    },
+    {
+     "v": "ads_search"
+    },
+    {
+     "v": "F7"
+    },
+    {
+     "v": "Fase 8"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "g3"
+    },
+    {
+     "v": "Etapa de exemplo 41"
+    },
+    {
+     "v": "ads_search"
+    },
+    {
+     "v": "F7"
+    },
+    {
+     "v": "Fase 8"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "g4"
+    },
+    {
+     "v": "Etapa de exemplo 42"
+    },
+    {
+     "v": "ads_search"
+    },
+    {
+     "v": "F7"
+    },
+    {
+     "v": "Fase 8"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "g6"
+    },
+    {
+     "v": "Etapa de exemplo 43"
+    },
+    {
+     "v": "ads_search"
+    },
+    {
+     "v": "F7"
+    },
+    {
+     "v": "Fase 8"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "g7"
+    },
+    {
+     "v": "Etapa de exemplo 44"
+    },
+    {
+     "v": "ads_search"
+    },
+    {
+     "v": "F8"
+    },
+    {
+     "v": "Fase 9"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "p4"
+    },
+    {
+     "v": "Etapa de exemplo 45"
+    },
+    {
+     "v": "tracking"
+    },
+    {
+     "v": "F8"
+    },
+    {
+     "v": "Fase 9"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "p1"
+    },
+    {
+     "v": "Etapa de exemplo 46"
+    },
+    {
+     "v": "reports"
+    },
+    {
+     "v": "F8"
+    },
+    {
+     "v": "Fase 9"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "p1b"
+    },
+    {
+     "v": "Etapa de exemplo 47"
+    },
+    {
+     "v": "reports"
+    },
+    {
+     "v": "F8"
+    },
+    {
+     "v": "Fase 9"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "p2"
+    },
+    {
+     "v": "Etapa de exemplo 48"
+    },
+    {
+     "v": "weekly_agenda"
+    },
+    {
+     "v": "F8"
+    },
+    {
+     "v": "Fase 9"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "p2b"
+    },
+    {
+     "v": "Etapa de exemplo 49"
+    },
+    {
+     "v": "weekly_agenda"
+    },
+    {
+     "v": "F8"
+    },
+    {
+     "v": "Fase 9"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "p3"
+    },
+    {
+     "v": "Etapa de exemplo 50"
+    },
+    {
+     "v": "reports"
+    },
+    {
+     "v": "F8"
+    },
+    {
+     "v": "Fase 9"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "p3b"
+    },
+    {
+     "v": "Etapa de exemplo 51"
+    },
+    {
+     "v": "reports"
+    },
+    {
+     "v": "F8"
+    },
+    {
+     "v": "Fase 9"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "p7"
+    },
+    {
+     "v": "Etapa de exemplo 52"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "F8"
+    },
+    {
+     "v": "Fase 9"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "p5"
+    },
+    {
+     "v": "Etapa de exemplo 53"
+    },
+    {
+     "v": "ai_attendant"
+    },
+    {
+     "v": "F8"
+    },
+    {
+     "v": "Fase 9"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "p6"
+    },
+    {
+     "v": "Etapa de exemplo 54"
+    },
+    {
+     "v": "whatsapp_crm"
+    },
+    {
+     "v": "F8"
+    },
+    {
+     "v": "Fase 9"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "p8"
+    },
+    {
+     "v": "Etapa de exemplo 55"
+    },
+    {
+     "v": "tracking"
+    },
+    {
+     "v": "F8"
+    },
+    {
+     "v": "Fase 9"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "r1"
+    },
+    {
+     "v": "Etapa de exemplo 56"
+    },
+    {
+     "v": "reports"
+    },
+    {
+     "v": "F9"
+    },
+    {
+     "v": "Fase 10"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "r1b"
+    },
+    {
+     "v": "Etapa de exemplo 57"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "F9"
+    },
+    {
+     "v": "Fase 10"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "r2"
+    },
+    {
+     "v": "Etapa de exemplo 58"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "F9"
+    },
+    {
+     "v": "Fase 10"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "r5"
+    },
+    {
+     "v": "Etapa de exemplo 59"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "F9"
+    },
+    {
+     "v": "Fase 10"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "r0"
+    },
+    {
+     "v": "Etapa de exemplo 60"
+    },
+    {
+     "v": "finance"
+    },
+    {
+     "v": "F9"
+    },
+    {
+     "v": "Fase 10"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "r3"
+    },
+    {
+     "v": "Etapa de exemplo 61"
+    },
+    {
+     "v": "reports"
+    },
+    {
+     "v": "F9"
+    },
+    {
+     "v": "Fase 10"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "r4"
+    },
+    {
+     "v": "Etapa de exemplo 62"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "F9"
+    },
+    {
+     "v": "Fase 10"
+    }
+   ]
+  }
+ ]
+}
