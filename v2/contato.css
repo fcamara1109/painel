@@ -1,0 +1,52 @@
+.ct-late{color:var(--mag)}.ct-ok{color:var(--verde)}.ct-due_soon{color:var(--tinta)}.ct-unknown,.ct-paused{color:var(--t2)}
+.ct-eixo,.ct-rotas button{display:grid;grid-template-columns:minmax(150px,210px) minmax(0,1fr) minmax(230px,330px);gap:0 24px;padding:0 20px}
+.ct-eixo{background:#fff;border-bottom:1.5px solid var(--tinta);font-size:14px;color:var(--t2)}
+.ct-regua{position:relative;height:56px;margin-right:84px}
+.ct-regua i{position:absolute;bottom:6px;transform:translateX(-50%);font-style:normal;white-space:nowrap}
+.ct-regua .ct-boia{color:var(--tinta);font-weight:700;display:grid;justify-items:center}
+.ct-boia svg{width:24px;height:26px;fill:var(--mag);stroke:var(--tinta);stroke-width:1.6}.ct-boia path+path{fill:none;stroke:var(--fio);stroke-width:2.4}
+.ct-rotas{list-style:none;padding:0}
+.ct-rotas li+li{border-top:1px solid var(--fio)}
+.ct-rotas button{width:100%;align-items:stretch;min-height:84px}
+.ct-rotas button:hover{background:var(--agua1)}.ct-rotas .ct-aqui{background:var(--agua2)}
+.ct-quem{display:grid;align-content:center;gap:2px}.ct-quem b{font:750 23px/1.1 var(--titulo);font-stretch:80%}
+.ct-rotas button:hover .ct-quem b{text-decoration:underline;text-underline-offset:5px}
+.ct-mar{position:relative;display:block;margin-right:84px}
+.ct-mar i{position:absolute}
+.ct-grade{top:0;bottom:0;width:1px;background:var(--linha)}.ct-linha{width:0;background:none;border-left:2px dashed var(--tinta)}
+.ct-mar .ct-terra,.ct-mar .ct-perda{top:calc(50% - 11px);height:22px}
+.ct-terra{background:var(--areia);border:1.6px solid var(--tinta)}
+.ct-perda{background:repeating-linear-gradient(135deg,var(--mag-risco) 0 3px,var(--mag-claro) 3px 8px);border:1.6px solid var(--tinta);border-left:0}
+.ct-nevoa{background:#fff;border-style:dashed}
+.ct-dias{position:absolute;top:calc(50% - 14px);padding-left:10px;white-space:nowrap;font:750 21px/28px var(--titulo);font-stretch:80%;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+.ct-falta{display:grid;align-content:center;gap:1px;padding:12px 0;font-size:16px;line-height:1.35}.ct-falta b{font-weight:650}
+.ct-leve{color:var(--t2)}
+.ct-legenda{border:0;padding:12px 0 0}.ct-legenda i{width:34px;height:16px;flex:none}.ct-legenda .ct-perda{border-left:1.6px solid var(--tinta)}
+.ct-mapa+.ct-legenda+.nota{margin-top:4px}
+#ct-aberto{scroll-margin-top:12px;outline:none}
+#ct-aberto h3{font:700 22px/1.2 var(--titulo);font-stretch:80%;margin:40px 0 10px}
+.ct-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-bottom:18px}.ct-acoes p{color:var(--t2)}
+.ct-carta{list-style:none;padding:0;border-top:1.5px solid var(--tinta);max-width:1180px}
+.ct-carta>li{display:grid;grid-template-columns:minmax(0,62ch) minmax(260px,1fr);gap:4px 44px;padding:16px 0}
+.ct-carta>li+li{border-top:1px solid var(--linha)}
+.ct-balao{font-size:18px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.ct-lado{font-size:16px}.ct-assunto{display:flex;flex-wrap:wrap;gap:2px 12px;padding-bottom:2px}
+.ct-lado summary{min-height:44px;font-weight:500;color:var(--t2);text-decoration:underline;text-underline-offset:4px}
+.ct-lado ul{list-style:none;padding:0 0 8px;display:grid;gap:14px}
+.ct-lado details li{display:grid;padding:0;gap:3px;border:0;overflow-wrap:anywhere}.ct-lado q{color:var(--t2)}.ct-lado li span{font-size:15px}
+.ct-lado a{text-underline-offset:4px;color:inherit}
+.ct-promessas{padding-left:20px;max-width:75ch}.ct-promessas li{padding:3px 0}
+.ct-ouviu{display:grid;grid-template-columns:repeat(3,1fr);gap:0 36px;border-top:1.5px solid var(--tinta);padding-top:14px}
+.ct-ouviu dt{font-weight:700;display:grid;gap:2px;justify-items:start;margin-bottom:8px}
+.ct-ouviu dd{display:grid;gap:6px;overflow-wrap:anywhere}.ct-ouviu dd span{color:var(--t2);font-size:15px}
+@media (max-width:1100px) and (min-width:821px){.ct-eixo,.ct-rotas button{grid-template-columns:150px minmax(0,1fr) 220px}}
+@media (max-width:820px){
+.ct-eixo,.ct-rotas button{grid-template-columns:minmax(0,1fr);padding:0 14px}
+.ct-eixo>span:empty{display:none}.ct-regua,.ct-mar{margin:0 76px 0 0}.ct-regua i:first-child{transform:none}
+.ct-rotas button{padding:12px 14px;gap:6px}
+.ct-quem{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px}
+.ct-mar{height:34px}.ct-falta{padding:0}
+.ct-carta>li{grid-template-columns:minmax(0,1fr)}
+.ct-ouviu{grid-template-columns:1fr;gap:22px}
+.ct-acoes .acao{width:100%;text-align:center}
+}

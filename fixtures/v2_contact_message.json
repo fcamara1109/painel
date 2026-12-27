@@ -1,0 +1,111 @@
+{
+ "schema": {
+  "fields": [
+   {
+    "name": "tenant",
+    "type": "STRING"
+   },
+   {
+    "name": "created_on",
+    "type": "STRING"
+   },
+   {
+    "name": "review",
+    "type": "STRING"
+   },
+   {
+    "name": "parts",
+    "type": "STRING"
+   },
+   {
+    "name": "bubbles",
+    "type": "STRING"
+   },
+   {
+    "name": "claims",
+    "type": "STRING"
+   },
+   {
+    "name": "promises",
+    "type": "STRING"
+   }
+  ]
+ },
+ "rows": [
+  {
+   "f": [
+    {
+     "v": "ana-prado"
+    },
+    {
+     "v": "2026-12-27"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "{\"results\": 1, \"tasks\": 2, \"proposal\": 3}"
+    },
+    {
+     "v": "[\"oi, tudo bem? passando um resumo inventado, só para testar a tela\", \"em novembro foram 12 pacientes de exemplo\", \"o aviso de exemplo já está no ar\", \"minha sugestão é testar um horário de exemplo. topa?\"]"
+    },
+    {
+     "v": "[{\"kind\": \"number\", \"must\": \"12 pacientes\", \"ref\": \"num:exemplo:2026-11\", \"text\": \"12 pacientes de exemplo\", \"when\": \"2026-11\"}, {\"kind\": \"done\", \"must\": \"publicado\", \"ref\": \"msg:exemplo\", \"text\": \"o aviso de exemplo já está no ar\", \"when\": \"2026-12-20\"}]"
+    },
+    {
+     "v": "[\"Separar o horário de exemplo até 05/01\"]"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "bento-lima"
+    },
+    {
+     "v": "2026-12-27"
+    },
+    {
+     "v": "edited"
+    },
+    {
+     "v": "{\"results\": 1, \"tasks\": 2, \"proposal\": 3}"
+    },
+    {
+     "v": "[\"oi, tudo bem? passando um resumo inventado, só para testar a tela\", \"em novembro foram 12 pacientes de exemplo\", \"o aviso de exemplo já está no ar\", \"minha sugestão é testar um horário de exemplo. topa?\"]"
+    },
+    {
+     "v": "[{\"kind\": \"number\", \"must\": \"12 pacientes\", \"ref\": \"num:exemplo:2026-11\", \"text\": \"12 pacientes de exemplo\", \"when\": \"2026-11\"}, {\"kind\": \"done\", \"must\": \"publicado\", \"ref\": \"msg:exemplo\", \"text\": \"o aviso de exemplo já está no ar\", \"when\": \"2026-12-20\"}]"
+    },
+    {
+     "v": "[\"Separar o horário de exemplo até 05/01\"]"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "carla-viana"
+    },
+    {
+     "v": "2026-12-27"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "{\"results\": 1, \"tasks\": 2, \"proposal\": 3}"
+    },
+    {
+     "v": "[\"oi, tudo bem? passando um resumo inventado, só para testar a tela\", \"em novembro foram 12 pacientes de exemplo\", \"o aviso de exemplo já está no ar\", \"minha sugestão é testar um horário de exemplo. topa?\"]"
+    },
+    {
+     "v": "[{\"kind\": \"number\", \"must\": \"12 pacientes\", \"ref\": \"num:exemplo:2026-11\", \"text\": \"12 pacientes de exemplo\", \"when\": \"2026-11\"}, {\"kind\": \"done\", \"must\": \"publicado\", \"ref\": \"msg:exemplo\", \"text\": \"o aviso de exemplo já está no ar\", \"when\": \"2026-12-20\"}]"
+    },
+    {
+     "v": "[\"Separar o horário de exemplo até 05/01\"]"
+    }
+   ]
+  }
+ ]
+}

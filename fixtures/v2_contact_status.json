@@ -1,0 +1,950 @@
+{
+ "schema": {
+  "fields": [
+   {
+    "name": "tenant",
+    "type": "STRING"
+   },
+   {
+    "name": "part",
+    "type": "STRING"
+   },
+   {
+    "name": "last_at",
+    "type": "STRING"
+   },
+   {
+    "name": "due_at",
+    "type": "STRING"
+   },
+   {
+    "name": "days_since",
+    "type": "INTEGER"
+   },
+   {
+    "name": "state",
+    "type": "STRING"
+   },
+   {
+    "name": "unknown_why",
+    "type": "STRING"
+   },
+   {
+    "name": "quote",
+    "type": "STRING"
+   },
+   {
+    "name": "channel",
+    "type": "STRING"
+   },
+   {
+    "name": "proof",
+    "type": "STRING"
+   },
+   {
+    "name": "confirmed",
+    "type": "BOOLEAN"
+   },
+   {
+    "name": "read_until",
+    "type": "STRING"
+   },
+   {
+    "name": "last_ours_on",
+    "type": "STRING"
+   },
+   {
+    "name": "waiting_on",
+    "type": "STRING"
+   },
+   {
+    "name": "waiting_since",
+    "type": "STRING"
+   }
+  ]
+ },
+ "rows": [
+  {
+   "f": [
+    {
+     "v": "ana-prado"
+    },
+    {
+     "v": "tasks"
+    },
+    {
+     "v": "2026-12-21"
+    },
+    {
+     "v": "2027-01-05"
+    },
+    {
+     "v": "6"
+    },
+    {
+     "v": "ok"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "frase inventada de exemplo sobre tasks"
+    },
+    {
+     "v": "group"
+    },
+    {
+     "v": "msg:exemplo"
+    },
+    {
+     "v": "false"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": null
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "ana-prado"
+    },
+    {
+     "v": "proposal"
+    },
+    {
+     "v": "2026-11-30"
+    },
+    {
+     "v": "2026-12-15"
+    },
+    {
+     "v": "27"
+    },
+    {
+     "v": "late"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "frase inventada de exemplo sobre proposal"
+    },
+    {
+     "v": "group"
+    },
+    {
+     "v": "msg:exemplo"
+    },
+    {
+     "v": "false"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": null
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "ana-prado"
+    },
+    {
+     "v": "results"
+    },
+    {
+     "v": "2026-11-02"
+    },
+    {
+     "v": "2026-11-17"
+    },
+    {
+     "v": "55"
+    },
+    {
+     "v": "late"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "frase inventada de exemplo sobre results"
+    },
+    {
+     "v": "group"
+    },
+    {
+     "v": "msg:exemplo"
+    },
+    {
+     "v": "false"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": null
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "bento-lima"
+    },
+    {
+     "v": "tasks"
+    },
+    {
+     "v": "2026-12-24"
+    },
+    {
+     "v": "2027-01-08"
+    },
+    {
+     "v": "3"
+    },
+    {
+     "v": "ok"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "frase inventada de exemplo sobre tasks"
+    },
+    {
+     "v": "group"
+    },
+    {
+     "v": "msg:exemplo"
+    },
+    {
+     "v": "false"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "us"
+    },
+    {
+     "v": "2026-12-20"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "bento-lima"
+    },
+    {
+     "v": "proposal"
+    },
+    {
+     "v": "2026-12-13"
+    },
+    {
+     "v": "2026-12-28"
+    },
+    {
+     "v": "14"
+    },
+    {
+     "v": "due_soon"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "frase inventada de exemplo sobre proposal"
+    },
+    {
+     "v": "group"
+    },
+    {
+     "v": "msg:exemplo"
+    },
+    {
+     "v": "false"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "us"
+    },
+    {
+     "v": "2026-12-20"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "bento-lima"
+    },
+    {
+     "v": "results"
+    },
+    {
+     "v": "2026-12-18"
+    },
+    {
+     "v": "2027-01-02"
+    },
+    {
+     "v": "9"
+    },
+    {
+     "v": "ok"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "frase inventada de exemplo sobre results"
+    },
+    {
+     "v": "group"
+    },
+    {
+     "v": "msg:exemplo"
+    },
+    {
+     "v": "false"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "us"
+    },
+    {
+     "v": "2026-12-20"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "carla-viana"
+    },
+    {
+     "v": "tasks"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "2027-01-10"
+    },
+    {
+     "v": "1"
+    },
+    {
+     "v": "ok"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "frase inventada de exemplo sobre tasks"
+    },
+    {
+     "v": "group"
+    },
+    {
+     "v": "msg:exemplo"
+    },
+    {
+     "v": "false"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "client"
+    },
+    {
+     "v": "2026-12-20"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "carla-viana"
+    },
+    {
+     "v": "proposal"
+    },
+    {
+     "v": "2026-12-22"
+    },
+    {
+     "v": "2027-01-06"
+    },
+    {
+     "v": "5"
+    },
+    {
+     "v": "ok"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "frase inventada de exemplo sobre proposal"
+    },
+    {
+     "v": "group"
+    },
+    {
+     "v": "msg:exemplo"
+    },
+    {
+     "v": "false"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "client"
+    },
+    {
+     "v": "2026-12-20"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "carla-viana"
+    },
+    {
+     "v": "results"
+    },
+    {
+     "v": "2026-12-03"
+    },
+    {
+     "v": "2026-12-18"
+    },
+    {
+     "v": "24"
+    },
+    {
+     "v": "unknown"
+    },
+    {
+     "v": "audio_lost"
+    },
+    {
+     "v": "frase inventada de exemplo sobre results"
+    },
+    {
+     "v": "group"
+    },
+    {
+     "v": "msg:exemplo"
+    },
+    {
+     "v": "false"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "client"
+    },
+    {
+     "v": "2026-12-20"
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "davi-rocha"
+    },
+    {
+     "v": "tasks"
+    },
+    {
+     "v": "2026-12-23"
+    },
+    {
+     "v": "2027-01-07"
+    },
+    {
+     "v": "4"
+    },
+    {
+     "v": "ok"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "frase inventada de exemplo sobre tasks"
+    },
+    {
+     "v": "group"
+    },
+    {
+     "v": "msg:exemplo"
+    },
+    {
+     "v": "false"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": null
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "davi-rocha"
+    },
+    {
+     "v": "proposal"
+    },
+    {
+     "v": "2026-12-25"
+    },
+    {
+     "v": "2027-01-09"
+    },
+    {
+     "v": "2"
+    },
+    {
+     "v": "ok"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "frase inventada de exemplo sobre proposal"
+    },
+    {
+     "v": "group"
+    },
+    {
+     "v": "msg:exemplo"
+    },
+    {
+     "v": "false"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": null
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "davi-rocha"
+    },
+    {
+     "v": "results"
+    },
+    {
+     "v": "2026-12-19"
+    },
+    {
+     "v": "2027-01-03"
+    },
+    {
+     "v": "8"
+    },
+    {
+     "v": "ok"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "frase inventada de exemplo sobre results"
+    },
+    {
+     "v": "group"
+    },
+    {
+     "v": "msg:exemplo"
+    },
+    {
+     "v": "false"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": null
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "elisa-moura"
+    },
+    {
+     "v": "tasks"
+    },
+    {
+     "v": "2026-12-24"
+    },
+    {
+     "v": "2027-01-08"
+    },
+    {
+     "v": "3"
+    },
+    {
+     "v": "ok"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "frase inventada de exemplo sobre tasks"
+    },
+    {
+     "v": "group"
+    },
+    {
+     "v": "msg:exemplo"
+    },
+    {
+     "v": "false"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": null
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "elisa-moura"
+    },
+    {
+     "v": "proposal"
+    },
+    {
+     "v": "2026-12-19"
+    },
+    {
+     "v": "2027-01-03"
+    },
+    {
+     "v": "8"
+    },
+    {
+     "v": "ok"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "frase inventada de exemplo sobre proposal"
+    },
+    {
+     "v": "group"
+    },
+    {
+     "v": "msg:exemplo"
+    },
+    {
+     "v": "false"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": null
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "elisa-moura"
+    },
+    {
+     "v": "results"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "2026-11-02"
+    },
+    {
+     "v": "70"
+    },
+    {
+     "v": "late"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": null
+    },
+    {
+     "v": null
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "false"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": null
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "fabio-dias"
+    },
+    {
+     "v": "tasks"
+    },
+    {
+     "v": "2026-11-17"
+    },
+    {
+     "v": "2026-12-02"
+    },
+    {
+     "v": "40"
+    },
+    {
+     "v": "paused"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "frase inventada de exemplo sobre tasks"
+    },
+    {
+     "v": "group"
+    },
+    {
+     "v": "msg:exemplo"
+    },
+    {
+     "v": "false"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": null
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "fabio-dias"
+    },
+    {
+     "v": "proposal"
+    },
+    {
+     "v": "2026-10-28"
+    },
+    {
+     "v": "2026-11-12"
+    },
+    {
+     "v": "60"
+    },
+    {
+     "v": "paused"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "frase inventada de exemplo sobre proposal"
+    },
+    {
+     "v": "group"
+    },
+    {
+     "v": "msg:exemplo"
+    },
+    {
+     "v": "false"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": null
+    }
+   ]
+  },
+  {
+   "f": [
+    {
+     "v": "fabio-dias"
+    },
+    {
+     "v": "results"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "2026-11-12"
+    },
+    {
+     "v": "60"
+    },
+    {
+     "v": "paused"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": null
+    },
+    {
+     "v": null
+    },
+    {
+     "v": null
+    },
+    {
+     "v": "false"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": "2026-12-26"
+    },
+    {
+     "v": null
+    },
+    {
+     "v": null
+    }
+   ]
+  }
+ ]
+}
