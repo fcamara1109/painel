@@ -1,4 +1,4 @@
-.ct-late{color:var(--mag)}.ct-ok{color:var(--verde)}.ct-due_soon{color:var(--tinta)}.ct-unknown,.ct-paused{color:var(--t2)}
+.ct-late{color:var(--mag)}.ct-ok{color:var(--verde)}.ct-due_soon{color:var(--tinta)}.ct-unknown,.ct-paused,.ct-holiday{color:var(--t2)}
 .ct-eixo,.ct-rotas button{display:grid;grid-template-columns:minmax(150px,210px) minmax(0,1fr) minmax(230px,330px);gap:0 24px;padding:0 20px}
 .ct-eixo{background:#fff;border-bottom:1.5px solid var(--tinta);font-size:14px;color:var(--t2)}
 .ct-regua{position:relative;height:56px;margin-right:84px}
