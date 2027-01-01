@@ -128,12 +128,13 @@
     };
   }
 
-  const FIM = { paused: 1, not_started: 2 }, doMes = p => p.months[p.months.length - 1] || {};
-  const ordena = l => [...l].sort((a, b) => (FIM[a.status] || 0) - (FIM[b.status] || 0) || (b.milestone || 0) - (a.milestone || 0) || (doMes(b).fee || 0) - (doMes(a).fee || 0) || a.tenant.localeCompare(b.tenant));
-  const plantas = l => M.arquipelago(l.map(p => ({ id: p.tenant, agora: p.status === 'not_started' ? 0 : doMes(p).fee || 0, antes: CASE_PEQUENO, petalas: doMes(p).roas || 0, s: p.status === 'not_started' ? 'nada' : p.milestone >= 3 ? 'meta' : 'igual', num: '' })));
-  function lugar(p, fig, ctx) {
-    const m = doMes(p), numeros = p.status === 'not_started' ? '' : `<span class="fato cm-par"><strong>${num('physician_fee_month', m.fee)}</strong><strong>ROAS ${roas(m.roas)}</strong></span>`;
-    return `<li><button type="button" class="lugar" data-ir="objetivos" data-cliente="${E(p.tenant)}"${contexto(p) ? ` data-dica="${E(contexto(p))}"` : ''}>${fig}<span class="placa"><b>${E(ctx.nome(p.tenant))}</b>${numeros}${marcos(p)}${selo(p)}</span></button></li>`;
+  const FIM = { paused: 1, not_started: 2 }, tudo = (d, p) => d.totais.get(p.tenant) || {};
+  const ordena = (l, d) => [...l].sort((a, b) => (FIM[a.status] || 0) - (FIM[b.status] || 0) || (b.milestone || 0) - (a.milestone || 0) || (tudo(d, b).fee || 0) - (tudo(d, a).fee || 0) || a.tenant.localeCompare(b.tenant));
+  const plantas = (l, d) => M.arquipelago(l.map(p => ({ id: p.tenant, agora: p.status === 'not_started' ? 0 : tudo(d, p).fee || 0, antes: 0, petalas: tudo(d, p).roas || 0, s: p.status === 'not_started' ? 'nada' : p.milestone >= 3 ? 'meta' : 'igual', num: '' })));
+  function lugar(p, fig, m, ctx) {
+    const dicaDoLugar = [p.status !== 'not_started' && m.since ? `Desde ${nomeMes(m.since)}.` : '', contexto(p)].filter(Boolean).join(' ');
+    const numeros = p.status === 'not_started' ? '' : `<span class="fato cm-par"><strong>${num('physician_fee_month', m.fee)}</strong><strong>ROAS ${roas(m.roas)}</strong></span>`;
+    return `<li><button type="button" class="lugar" data-ir="objetivos" data-cliente="${E(p.tenant)}"${dicaDoLugar ? ` data-dica="${E(dicaDoLugar)}"` : ''}>${fig}<span class="placa"><b>${E(ctx.nome(p.tenant))}</b>${numeros}${marcos(p)}${selo(p)}</span></button></li>`;
   }
   function rotas(l, ctx) {
     const com = l.filter(p => p.route); if (!com.length) return '';
@@ -141,12 +142,16 @@
   }
   const semNada = '<h1>Nenhum cliente com meta gravada.</h1>';
   const inicio = {
-    nome: 'Resultados', carrega, depois: liga,
+    nome: 'Colheita', depois: liga,
+    async carrega(ctx) {
+      const [d, totais] = await Promise.all([carrega(ctx), ctx.consulta('v2_totals', {})]);
+      return { ...d, totais: new Map(totais.map(r => JSON.parse(r.row_json)).map(t => [t.tenant, t])) };
+    },
     desenha(d, ctx) {
       if (!d.clientes.length) return semNada;
-      const l = ordena(d.clientes), figs = plantas(l), mes = l.map(p => doMes(p).month || '').sort().pop();
-      return `<h1>Clientes${mes ? ` <span class="calmo">${nomeMes(mes)}</span>` : ''}</h1>
-${M.moldura(`<ul class="lugares cm-lugares">${l.map((p, i) => lugar(p, figs[i], ctx)).join('')}</ul>${M.legenda([['terra', 'Honorário do mês'], ['esperado', 'R$ 4 mil'], ['petala', 'ROAS']])}`)}
+      const l = ordena(d.clientes, d), figs = plantas(l, d);
+      return `<h1>Clientes</h1>
+${M.moldura(`<ul class="lugares cm-lugares">${l.map((p, i) => lugar(p, figs[i], tudo(d, p), ctx)).join('')}</ul>${M.legenda([['terra', 'Honorário desde o início'], ['petala', 'ROAS']])}`)}
 ${rotas(l, ctx)}${historico(d.mudancas.filter(x => x.state === 'active'), d, ctx, 'Mudanças', 'Nenhuma.', true)}`;
     },
   };
